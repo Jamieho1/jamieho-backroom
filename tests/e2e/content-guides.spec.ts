@@ -21,7 +21,6 @@ test.beforeAll(async()=>{
  }}]});bundle=out.outputFiles[0].text;
 });
 async function mount(page:Page,scheme:'light'|'dark'='dark',hash=''){
- await page.addInitScript(()=>{try{localStorage.setItem('jb.theme','auto')}catch{}}); // Night is the site default; these specs check Auto following the system.
  await page.emulateMedia({colorScheme:scheme});
  await page.goto('/privacy'+(hash?'#'+hash:''));
  for(const css of ['app/page-scale.css','app/about/story.css','app/content/content.css'])await page.addStyleTag({content:readFileSync(css,'utf8')});
@@ -42,7 +41,7 @@ for(const scheme of ['dark','light'] as const)test(`guide cards: facts, For line
  const bare=page.locator('.guide-card').nth(1);
  await expect(bare.locator('.hub-facts')).not.toContainText('exercises');await expect(bare.locator('.hub-for,.hub-ticks')).toHaveCount(0);await expect(bare.getByRole('link',{name:/Notion|Google/})).toHaveCount(0);
  expect(await noSideScroll(page)).toBe(true);
- expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(scheme==='dark'?'rgb(27, 35, 51)':'rgb(246, 242, 234)');
+ expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(27, 35, 51)');
 });
 for(const scheme of ['dark','light'] as const)test(`guide page: hero, Take it with you, chapter cards, body and rail (${scheme})`,async({page})=>{
  const narrow=page.viewportSize()!.width<1000;

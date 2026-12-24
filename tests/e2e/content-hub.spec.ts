@@ -19,7 +19,6 @@ test.beforeAll(async()=>{
  }}]});bundle=out.outputFiles[0].text;
 });
 async function mount(page:Page,scheme:'light'|'dark'='dark'){
- await page.addInitScript(()=>{try{localStorage.setItem('jb.theme','auto')}catch{}}); // Night is the site default; these specs check Auto following the system.
  await page.emulateMedia({colorScheme:scheme});
  await page.goto('/privacy');
  for(const css of ['app/page-scale.css','app/about/story.css','app/content/content.css'])await page.addStyleTag({content:readFileSync(css,'utf8')});
@@ -36,9 +35,7 @@ for(const scheme of ['dark','light'] as const)test(`frame, Latest and tabs rende
  await expect(page.getByRole('navigation',{name:'Content sections'}).getByRole('link',{name:'Latest 30'})).toHaveAttribute('aria-current','page');
  expect(await noSideScroll(page)).toBe(true);
  const bg=await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor);
- expect(bg).toBe(scheme==='dark'?'rgb(27, 35, 51)':'rgb(246, 242, 234)');
- await page.evaluate(t=>{document.documentElement.dataset.theme=t},scheme==='dark'?'light':'dark');
- expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(scheme==='dark'?'rgb(246, 242, 234)':'rgb(27, 35, 51)');
+ expect(bg).toBe('rgb(27, 35, 51)');
 });
 test('one search box: a code shows one result, text searches',async({page})=>{
  await mount(page);const box=page.getByRole('searchbox',{name:'Search posts or enter a post code'});

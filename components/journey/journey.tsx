@@ -9,6 +9,7 @@ import {
   canonicalChapterId, enterProgress, landingOf, mapKeys, panelOpacity, smoothstep, stillDrift, wipeOffset, wordReveal,
 } from "@/lib/journey/timeline";
 import { Motes, type MotesHandle } from "./motes";
+import { useNightSky } from "@/components/sky";
 import { LineShape, type LineShapeHandle } from "./line-shape";
 import { lineState } from "@/lib/journey/lines";
 import {ContactBrief} from "./contact-brief";
@@ -40,7 +41,7 @@ import { DESKTOP_ASSETS, DESKTOP_PORTRAIT } from "@/components/desktop-scene/ass
 
 export function Journey({ chapters: all, base, emailHref, socials = [], draftSections = [], aboutPhotos = [] }: { chapters: Chapter[]; base: string; emailHref?:string; socials?: SocialLink[]; draftSections?: SectionKey[]; aboutPhotos?:AboutPhoto[] }) {
   const [mobile, setMobile] = useState(false);
-  const [dark, setDark] = useState(false);
+  const nightSky = useNightSky();
   // TKT-96: phones run the journey on stills only (no clip downloads), using the approved hero artwork.
   const [compactDial,setCompactDial]=useState(false);
   const [dialHeight,setDialHeight]=useState(0);
@@ -118,17 +119,11 @@ export function Journey({ chapters: all, base, emailHref, socials = [], draftSec
     const syncPhone = () => setMobile(phone.matches);
     syncPhone(); phone.addEventListener("change", syncPhone);
     const dialQuery=window.matchMedia("(max-width:900px)");const syncDial=()=>setCompactDial(dialQuery.matches);syncDial();dialQuery.addEventListener("change",syncDial);
-    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const syncTheme = () => setDark(document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && scheme.matches));
-    syncTheme();
-    scheme.addEventListener("change", syncTheme);
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     setDebug(new URLSearchParams(window.location.search).has("debug"));
     setLive(!reduce.matches);
     const onChange = () => setLive(!reduce.matches);
     reduce.addEventListener("change", onChange);
-    return () => { reduce.removeEventListener("change", onChange); scheme.removeEventListener("change", syncTheme); observer.disconnect(); phone.removeEventListener("change", syncPhone);dialQuery.removeEventListener("change",syncDial); };
+    return () => { reduce.removeEventListener("change", onChange); phone.removeEventListener("change", syncPhone);dialQuery.removeEventListener("change",syncDial); };
   }, []);
 
   useEffect(()=>{
@@ -170,15 +165,15 @@ export function Journey({ chapters: all, base, emailHref, socials = [], draftSec
     return () => { preloader.current?.dispose(); preloader.current = null; ready.current = []; };
   }, [live, mobile, chapters, base]);
 
-  const wallpaper = dark ? DESKTOP_ASSETS.nightPortrait : DESKTOP_ASSETS.dayPortrait;
+  const wallpaper = nightSky ? DESKTOP_ASSETS.nightPortrait : DESKTOP_ASSETS.dayPortrait;
   const phoneStill = useCallback((src: string): PhoneStill | undefined => {
     if (!mobile) return undefined;
     const f = PHONE_STILLS[src];
     if (!f) return undefined;
     return f === "wallpaper"
-      ? { url: wallpaper, fit: "portrait", fill: dark ? DESKTOP_PORTRAIT.nightTop : DESKTOP_PORTRAIT.dayTop }
+      ? { url: wallpaper, fit: "portrait", fill: nightSky ? DESKTOP_PORTRAIT.nightTop : DESKTOP_PORTRAIT.dayTop }
       : { url: mediaUrl(base, f), fit: "cover" };
-  }, [mobile, dark, wallpaper, base]);
+  }, [mobile, nightSky, wallpaper, base]);
   // Artwork changes must not restart Lenis or replay the initial chapter hash.
   const phoneStillRef = useRef(phoneStill);
   useEffect(() => { phoneStillRef.current = phoneStill; }, [phoneStill]);

@@ -25,28 +25,6 @@
   --f-body: "Nunito Sans", ui-rounded, system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: rgb(30 31 35);
-    --bg-accent: rgb(45 46 55);
-    --desktop: rgb(22 23 26);
-    --input: rgb(37 38 43);
-    --border: rgb(62 66 79);
-    --border-light: rgb(50 52 63);
-    --ink: rgb(250 250 250);
-    --heading: rgb(250 250 250);
-    --secondary: rgb(174 179 194);
-    --muted: rgb(98 102 116);
-    --cta-base: rgb(178 112 6);
-    --cta-edge: rgb(140 92 12);
-    --red: rgb(255 112 51);
-    --yellow-text: rgb(250 190 60);
-    --blue: rgb(110 140 255);
-    --green: rgb(110 200 130);
-    --shadow: rgb(0 0 0 / 0.4);
-    color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
   --bg: rgb(30 31 35);
   --bg-accent: rgb(45 46 55);
@@ -212,11 +190,6 @@ code { font-family: var(--f-mono); font-size: 0.9em; background: var(--input); b
 .site-auth-button { background: #edc879; color: #152337; border: 1px solid #edc879; border-radius: 7px; min-height: 40px; padding: 9px 16px; font: 600 13px/1.4 var(--f-body, system-ui); cursor: pointer; white-space: nowrap; }
 .site-auth-button:hover { background: #f8d996; }
 .site-navigation :is(a, button, summary, select):focus-visible { outline: 2px solid #ffe0a1; outline-offset: 3px; }
-.theme-control { display: inline-grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #ffe0a1; cursor: pointer; }
-.theme-control:hover { background: rgb(255 255 255 / .10); }
-.site-navigation .theme-control:focus:not(:focus-visible) { outline: none; }
-.site-navigation .theme-control:focus-visible { outline: 2px solid #92caff; outline-offset: 3px; }
-.theme-control svg { display: block; }
 .resource-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-top: 24px; }
 .resource-grid li > :is(a) { display: flex; flex-direction: column; gap: 10px; height: 100%; box-sizing: border-box; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-accent); color: var(--ink); text-decoration: none; }
 .resource-icon svg { width: 36px; height: 36px; }
@@ -263,13 +236,6 @@ html[data-theme="dark"] body:has(:is(.articles-wrap, .notes-reader, .practice-ar
   --ink: #eef4fa; --heading: #eef4fa; --secondary: #bac9da; --muted: #9aadc3;
   --border: #344961; --border-light: #293c53; --blue: #8dbbff;
 }
-@media (prefers-color-scheme: dark) {
- html:not([data-theme="light"]) body:has(:is(.articles-wrap, .notes-reader, .practice-arena, .behavioral, .resource-gate, .app-page, .desktop-os:is([data-app="articles"], [data-app="notes"], [data-app="practice"], [data-app="behavioral"]))) {
-  --bg: #0d1725; --bg-accent: #142235; --desktop: #142235; --input: #192b42;
-  --ink: #eef4fa; --heading: #eef4fa; --secondary: #bac9da; --muted: #9aadc3;
-  --border: #344961; --border-light: #293c53; --blue: #8dbbff;
- }
-}
 /* Compact content sizing without scaling the UI or reducing touch targets. */
 :is(.notes-reader, .practice-arena, .behavioral) { font-size: 14px; line-height: 1.55; }
 :is(.notes-reader, .practice-arena, .behavioral) h2 { font-size: 20px; }
@@ -305,8 +271,8 @@ body:has(.app-page) .site-header { background: transparent; backdrop-filter: non
 /* TKT-123 feedback uses a native modal top layer, outside either navigation container. */
 .site-feedback-button{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
 .site-feedback-button:hover{background:rgb(255 255 255 / .10)}
-.site-navigation :is(.site-feedback-button,.theme-control){box-sizing:border-box;border:1px solid #f3cd7e;background:transparent;color:#f3cd7e}
-.site-navigation :is(.site-feedback-button,.theme-control):hover{background:transparent;border-color:#ffe0a1;color:#ffe0a1}
+.site-navigation .site-feedback-button{box-sizing:border-box;border:1px solid #f3cd7e;background:transparent;color:#f3cd7e}
+.site-navigation .site-feedback-button:hover{background:transparent;border-color:#ffe0a1;color:#ffe0a1}
 .site-navigation .site-feedback-button:focus:not(:focus-visible){outline:none}
 .site-navigation .site-feedback-button:focus-visible{outline:2px solid #92caff;outline-offset:3px}
 .feedback-dialog{--fb-bg:#eef3f8;--fb-ink:#172738;--fb-field:#fff;--fb-border:#bccbdc;--fb-muted:#465c72;background:var(--fb-bg);color:var(--fb-ink);border:1px solid var(--fb-border);border-radius:14px;padding:22px;width:min(500px,calc(100vw - 32px));max-height:85svh;overflow-y:auto;box-sizing:border-box;font:14px/1.5 var(--f-body,system-ui);box-shadow:0 20px 80px #0005}
@@ -318,7 +284,6 @@ body:has(.app-page) .site-header { background: transparent; backdrop-filter: non
 .feedback-dialog .feedback-submit{display:block;background:#f3cd7e;color:#172738;font-weight:700;margin-top:18px}.feedback-dialog button:disabled,.feedback-dialog fieldset:disabled{opacity:.65;cursor:default}
 .feedback-dialog :is(a,button,input,textarea,select):focus-visible{outline:2px solid #c18a26;outline-offset:3px}.feedback-dialog small,.feedback-dialog .feedback-privacy{color:var(--fb-muted);font-size:12px}.feedback-dialog a{color:inherit;text-decoration:underline}.feedback-dialog [role=alert]{border-left:3px solid #e47575;padding-left:12px}
 .feedback-hp{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.feedback-dialog [role=status]{outline:0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .feedback-dialog{--fb-bg:#131e2c;--fb-ink:#e6edf7;--fb-field:#1b2a3c;--fb-border:#40536a;--fb-muted:#b2c2d5}}
 :root[data-theme=dark] .feedback-dialog,.feedback-dialog.is-dark{--fb-bg:#131e2c;--fb-ink:#e6edf7;--fb-field:#1b2a3c;--fb-border:#40536a;--fb-muted:#b2c2d5}
 
 .site-navigation-logo img {display:block;width:70%;height:auto;object-fit:contain;}
@@ -342,3 +307,5 @@ body:has(.app-page) .site-header { background: transparent; backdrop-filter: non
 .screenshot-dots {display:flex;gap:2px;}
 .screenshot-dots span {width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35;}
 .screenshot-dots [aria-current] span {opacity:1;}
+/* The strip behind the floating top bar matches the page on My story, Projects and Content. :root and :has(.site-header) only raise specificity above the app-page rule. */
+html:root[data-theme="dark"] body:has(:is(.sty,.pj)):has(.site-header){background:#1B2333}

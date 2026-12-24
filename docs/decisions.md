@@ -70,7 +70,7 @@ One line each: date · decision · source. Newest last. Full reasoning lives in 
 
 - 2026-11-19 · Shared top/floating navigation uses a gold circular logo background with a dark JH silhouette for contrast against navy; preserve its size and layout · Jamie’s logo request
 
-- 2026-11-19 · Feedback and Auto/Day/Night controls in both shared bars match the logo’s gold circle, with navy icons and lighter-gold hover; preserve focus and behaviour · Jamie’s request
+- 2026-11-19 · The Feedback control in both shared bars matches the logo’s gold circle, with a navy icon and lighter-gold hover; preserve focus and behaviour · Jamie’s request
 
 - 2026-11-19 · Supersedes filled navigation circles: JH, feedback and colour-mode controls use gold borders and transparent interiors, preserving the white JH mark and gold control icons · Jamie’s clarification
 
@@ -137,5 +137,4 @@ One line each: date · decision · source. Newest last. Full reasoning lives in 
 - 2026-11-25 · Free guides (H4): the guide page has no Pin (pins are articles-only; adding guide pins needs a migration, not in scope) and "Posts that link here" means published articles in the guide's series; the guide page stays dynamic for the owner preview.
 - 2026-11-25 · Post page (H5): the chapter rail reuses the My story StoryNav (as on guides); Pin is a small button by the meta line (sign-in button for visitors, unchanged pin storage) and the Pinned posts list was removed with the sidebar; Next part = next published part by number (article or guide), More like this = same series then same topic, no padding from other topics; the slides viewer wraps around and is a portalled modal dialog; the cover image shows only without slides or video · H5
 - 2026-11-25 · Content is a single link in the site navigation (no Latest/Series/Free guides dropdown; the hub tabs do that) and the hub heading reads "Complete content of every post" · Jamie
-- 2026-11-26 · Every public page follows the colour mode like /content: Night = each page's existing navy (unchanged), Day = /content cream (app/day-theme.css); the home Creator section turns navy at Night. Night is the default for new visitors; the toggle cycles Night → Day → Auto, and only a saved Auto follows the system · Jamie
-- 2026-11-26 · Creator at Night keeps the navy page with the navy reading card (option A); the strip behind the top bar on My story, Projects and Content matches the page colour in both modes · Jamie
+- 2026-12-23 · No colour switch: the whole site stays navy, the opening artwork is day or night by the visitor's computer clock (day 07:00–19:00), and the home Creator section is light again; replaces the November Day/Night/Auto mode · Jamie

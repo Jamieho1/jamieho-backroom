@@ -19,20 +19,17 @@ body:has(.desktop-os) .site-header{display:none}
 .desktop-ambient{position:absolute;inset:-35px;filter:blur(25px);transform:scale(1.06)}
 .desktop-art-frame{position:absolute;left:0;top:0;width:100%;aspect-ratio:1672/941;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5%,#000 98.5%,transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5%,#000 98.5%,transparent)}
 .desktop-wide{position:absolute;background-image:var(--desktop-day-wide);background-size:100% 100%;background-repeat:no-repeat}
-:root[data-theme="dark"] .desktop-wide{background-image:var(--desktop-night-wide)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .desktop-wide{background-image:var(--desktop-night-wide)}}
+:root[data-sky="night"] .desktop-wide{background-image:var(--desktop-night-wide)}
 /* Phones (2026-11-06): Jamie's 9:16 art fills the width from the bottom edge; the sky's own colour carries on above it. */
 .desktop-portrait{position:absolute;inset:0;display:none;background:var(--desktop-day-portrait) center bottom/100% auto no-repeat,#2d65b0}
-:root[data-theme="dark"] .desktop-portrait{background:var(--desktop-night-portrait) center bottom/100% auto no-repeat,#102336}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .desktop-portrait{background:var(--desktop-night-portrait) center bottom/100% auto no-repeat,#102336}}
+:root[data-sky="night"] .desktop-portrait{background:var(--desktop-night-portrait) center bottom/100% auto no-repeat,#102336}
 .desktop-backdrop[data-composition="portrait"] .desktop-portrait{display:block}
 .desktop-backdrop[data-composition="portrait"] :is(.desktop-ambient,.desktop-wide,.desktop-art-frame){display:none}
 .desktop-poster,.desktop-canvas{position:absolute;inset:0}
 .desktop-canvas{opacity:0;transition:opacity .3s ease}
 .desktop-canvas canvas{display:block;width:100%;height:100%}
 .desktop-backdrop[data-scene="ready"] .desktop-canvas{opacity:1}
-:root[data-theme="dark"] .desktop-ambient,:root[data-theme="dark"] .desktop-poster{background-image:var(--desktop-night)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .desktop-ambient,:root:not([data-theme="light"]) .desktop-poster{background-image:var(--desktop-night)}}
+:root[data-sky="night"] .desktop-ambient,:root[data-sky="night"] .desktop-poster{background-image:var(--desktop-night)}
 .desktop-introduction{position:absolute;z-index:2;left:51.4%;right:4%;top:4.3%;color:#fff0d4;text-shadow:0 2px 18px #182a3c44;pointer-events:none}
 .desktop-introduction h1{color:inherit;margin:0;font:italic 400 clamp(34px,min(5.3vw,10vh),100px)/1.05 Georgia,serif;letter-spacing:-.025em;overflow-wrap:anywhere}
 .desktop-introduction-copy{pointer-events:auto;font:italic 400 clamp(12px,1.5vw,27px)/1.3 Georgia,serif}

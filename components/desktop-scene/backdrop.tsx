@@ -2,22 +2,23 @@
 
 import {useEffect,useRef,useState} from 'react';
 import type {DesktopSceneController} from './runtime';
+import {useNightSky} from '@/components/sky';
 import {DESKTOP_PORTRAIT,DESKTOP_WIDE_FIT} from './assets';
 
 /** A still paints immediately. Graphics are deferred and never mount behind an app. Motion is always on (no pause
  * control since 2026-11-06); reduced motion, phones and missing WebGL keep the still. */
 export function DesktopBackdrop({covered}:{covered:boolean}){
  const root=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null),host=useRef<HTMLDivElement>(null),wide=useRef<HTMLDivElement>(null);
- const control=useRef<DesktopSceneController|null>(null),savedTime=useRef(0),nightRef=useRef(false);
- const [night,setNight]=useState(false),[reduced,setReduced]=useState(true),[enhanced,setEnhanced]=useState(false),[unavailable,setUnavailable]=useState(false);
+ const control=useRef<DesktopSceneController|null>(null),savedTime=useRef(0);
+ const night=useNightSky(),nightRef=useRef(night);nightRef.current=night;
+ const [reduced,setReduced]=useState(true),[enhanced,setEnhanced]=useState(false),[unavailable,setUnavailable]=useState(false);
  const [phase,setPhase]=useState('still'),[portrait,setPortrait]=useState(false);
  useEffect(()=>{
   if(!window.matchMedia)return;
-  const scheme=matchMedia('(prefers-color-scheme: dark)'),motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const sync=()=>{const value=document.documentElement.dataset.theme;const dark=value==='dark'||(!value&&scheme.matches);nightRef.current=dark;setNight(dark);setReduced(motion.matches)};
-  sync();setEnhanced(true);scheme.addEventListener('change',sync);motion.addEventListener('change',sync);
-  const observer=new MutationObserver(sync);observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  return()=>{scheme.removeEventListener('change',sync);motion.removeEventListener('change',sync);observer.disconnect()};
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const sync=()=>setReduced(motion.matches);
+  sync();setEnhanced(true);motion.addEventListener('change',sync);
+  return()=>motion.removeEventListener('change',sync);
  },[]);
  useEffect(()=>{void control.current?.setNight(night)},[night]);
  useEffect(()=>{

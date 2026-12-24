@@ -13,28 +13,6 @@ test("Free guides shows only public Guides", async ({ page }) => {
   await expect(page.locator('.resource-card,.resource-preview')).toHaveCount(0);
 });
 
-test("Night is the default; Day and Auto persist, and Auto tracks the computer", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" }); await page.goto("/");
-  const mode = page.getByRole('button', { name: /^Colour mode:/ });
-  const night = () => page.locator('.journey-hero-night').evaluate(el => getComputedStyle(el).opacity);
-  await expect(mode).toHaveAttribute("data-theme-mode", "dark"); expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
-  await expect.poll(night).toBe('1');
-  await mode.click();
-  expect(await mode.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('none');
-  await page.reload();
-  await expect(mode).toHaveAttribute('data-theme-mode','light'); expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
-  await mode.click(); await page.reload(); await expect(mode).toHaveAttribute('data-theme-mode','auto');
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
-  await expect.poll(night).toBe('0');
-  await page.emulateMedia({colorScheme:'dark'}); await expect.poll(night).toBe('1');
-  await mode.focus(); await page.keyboard.press('Enter');
-  await expect(mode).toHaveAttribute('data-theme-mode','dark');
-  await page.keyboard.press('Space');
-  await expect(mode).toHaveAttribute('data-theme-mode','light');
-  await expect(page.locator('.site-navigation:visible').getByRole('link',{name:'Privacy',exact:true})).toHaveCount(0);
-  await expect(page.locator('.contact-form a[href="/privacy"]').first()).toBeAttached();
-});
-
 test("navigation controls remain available in the floating bar", async ({ page }) => {
   await page.goto('/'); await page.locator('.is-journey [data-menu=journey] summary').click();
   await page.getByRole('navigation',{name:'Journey chapters'}).getByRole('button',{name:'Background',exact:true}).click();
@@ -42,7 +20,6 @@ test("navigation controls remain available in the floating bar", async ({ page }
   await expect(page.getByRole('link',{name:'PassLoop ↗',exact:true})).toBeVisible();
   await expect(page.locator('.site-navigation:visible').getByRole('link',{name:'Content',exact:true})).toBeVisible();
   for(const menu of ['my story']){await page.locator(`.site-navigation:visible [data-menu="${menu}"] summary`).click();await expect(page.locator(`.site-navigation:visible [data-menu="${menu}"] nav`)).toBeVisible();await page.keyboard.press('Escape');}
-  await expect(page.getByRole('button', { name: /^Colour mode:/ })).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -100,23 +77,18 @@ test('grouped navigation retains order, active pages and floating controls',asyn
 });
 
 // A chapter hash can remain after the logo scrolls back to the clouds.
-test('colour mode changes preserve the clouds after returning from an Education deep link',async({page})=>{
+test('the artwork changing at dusk keeps the clouds in place',async({page})=>{
  await page.goto('/#pivot');
  const navigation=page.locator('.site-navigation.is-journey');
  await expect(navigation).toHaveAttribute('data-floating','true');
  await navigation.getByRole('link',{name:'Jamie Ho — back to the top'}).click();
  await expect(navigation).toHaveAttribute('data-floating','false');
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(3);
- const mode=page.getByRole('button',{name:/^Colour mode:/});
- for(const state of ['light','auto','dark']){
-  await mode.click();await expect(mode).toHaveAttribute('data-theme-mode',state);
-  await page.waitForTimeout(500);
+ for(const sky of ['day','night']){
+  await page.evaluate(v=>{document.documentElement.dataset.sky=v},sky);await page.waitForTimeout(500);
   await expect(navigation).toHaveAttribute('data-floating','false');
   expect(await page.evaluate(()=>scrollY)).toBeLessThan(3);
  }
- await page.emulateMedia({colorScheme:'dark'});await page.waitForTimeout(500);
- await expect(navigation).toHaveAttribute('data-floating','false');
- expect(await page.evaluate(()=>scrollY)).toBeLessThan(3);
 });
 
 test("Back from another page returns to clouds instead of restoring Contact", async ({ page }) => {

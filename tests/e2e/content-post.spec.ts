@@ -22,7 +22,6 @@ test.beforeAll(async()=>{
  }}]});bundle=out.outputFiles[0].text;
 });
 async function mount(page:Page,scheme:'light'|'dark'='dark',hash=''){
- await page.addInitScript(()=>{try{localStorage.setItem('jb.theme','auto')}catch{}}); // Night is the site default; these specs check Auto following the system.
  await page.emulateMedia({colorScheme:scheme});
  await page.goto('/privacy'+(hash?'#'+hash:''));
  for(const css of ['app/page-scale.css','app/about/story.css','app/content/content.css'])await page.addStyleTag({content:readFileSync(css,'utf8')});
@@ -48,7 +47,7 @@ for(const scheme of ['dark','light'] as const)test(`post page: header, origin ba
  await expect(page.locator('.post-nextbar a')).toHaveCount(2);await expect(page.locator('.post-nextbar a').last()).toContainText('Next · part 2');
  await expect(page.getByRole('region',{name:'More like this'}).getByRole('link')).toHaveCount(3);
  expect(await noSideScroll(page)).toBe(true);
- expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(scheme==='dark'?'rgb(27, 35, 51)':'rgb(246, 242, 234)');
+ expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(27, 35, 51)');
  if(!narrow){
   await expect(page.locator('.sty-rail')).toBeVisible();
   await page.locator('.sty-rail').getByRole('link',{name:/The plug has a name/}).click();

@@ -51,7 +51,6 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/projects" }));
 vi.mock("@/components/viewer-provider", () => ({ useViewer: () => ({ viewer: { status: "anonymous" }, configured: false }) }));
 vi.mock("@/components/feedback-button", () => ({ FeedbackButton: () => null }));
 vi.mock("@/components/content-drafts/review-badge", () => ({ ContentReviewBadge: () => null }));
-vi.mock("@/components/theme-toggle", () => ({ ThemeToggle: () => null }));
 vi.mock("@/components/sign-in-button", () => ({ SignInButton: () => null }));
 vi.mock("next/link", () => ({ default: ({ children, prefetch: _p, ...props }: React.ComponentProps<"a"> & { prefetch?: boolean }) => <a {...props}>{children}</a> }));
 

@@ -8,7 +8,6 @@ const fixture = (id: string, name: string): AppRow => ({ id, name, icon: id, kin
 const log = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/app/actions/desktop", () => ({ logDesktopOpen: log }));
 vi.mock("next/link", () => ({ default: ({ children, prefetch: _prefetch, ...props }: React.ComponentProps<"a"> & { prefetch?: boolean }) => <a {...props}>{children}</a> }));
-vi.mock("@/components/theme-toggle", () => ({ ThemeToggle: () => <button>Theme</button> }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 it("renders and records deep-linked resource pages without window controls", () => {
   const { container } = render(<Desktop apps={[fixture("articles", "Articles")]} initialApp="articles" content={<h1>Article content</h1>} />);

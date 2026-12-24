@@ -3,11 +3,10 @@ import "./globals.css";
 import "./primary-pill.css";
 import "./what-i-build.css";
 import "./desktop.css";
-import "./day-theme.css";
 import { SiteHeader } from "@/components/site-header";
 import { DesktopAppsProvider } from "@/components/desktop-apps-provider";
 import { ViewerProvider } from "@/components/viewer-provider";
-import { THEME_BOOT } from "@/components/theme-toggle";
+import { SKY_BOOT, SkyClock } from "@/components/sky";
 import { SiteAnalytics } from "@/components/site-analytics";
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
@@ -22,9 +21,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" suppressHydrationWarning>
+    <html lang="en-GB" data-theme="dark" data-sky="day" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: SKY_BOOT }} />
       </head>
       <body>
         <ViewerProvider>
@@ -33,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </DesktopAppsProvider>
         </ViewerProvider>
+        <SkyClock />
         <SiteAnalytics />
       </body>
     </html>

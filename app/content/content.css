@@ -1,13 +1,6 @@
-/* /content (Latest, Series, Free guides): the My story look (app/about/story.css + app/page-scale.css) with a day and a night theme.
-   Night = the navy story tokens. Day = cream paper. The site's colour mode (data-theme, or the system setting in Auto) picks one. */
-body:has(.hub){background:#F6F2EA}
-body:has(.hub) .sty.hub{--bg:#F6F2EA;--card:#FFFDF8;--card2:#F0EADF;--ink:#1B2333;--bold:#E8C46A;--boldtx:#8A6514;--body80:rgba(27,35,51,.82);--mute:rgba(27,35,51,.6);--line:rgba(27,35,51,.14);--gold-line:rgba(168,126,30,.45);--shade:0 24px 60px rgba(27,35,51,.12);--tabbg:rgba(246,242,234,.92)}
-@media(prefers-color-scheme:dark){
- html:not([data-theme="light"]) body:has(.hub){background:#1B2333}
- html:not([data-theme="light"]) body:has(.hub) .sty.hub{--bg:#1B2333;--card:#222c40;--card2:#273249;--ink:#F3EEE6;--boldtx:#E8C46A;--body80:rgba(243,238,230,.8);--mute:rgba(243,238,230,.58);--line:rgba(243,238,230,.16);--gold-line:rgba(232,196,106,.4);--shade:0 24px 60px rgba(0,0,0,.35);--tabbg:rgba(27,35,51,.92)}
-}
-html[data-theme="dark"] body:has(.hub){background:#1B2333}
-html[data-theme="dark"] body:has(.hub) .sty.hub{--bg:#1B2333;--card:#222c40;--card2:#273249;--ink:#F3EEE6;--boldtx:#E8C46A;--body80:rgba(243,238,230,.8);--mute:rgba(243,238,230,.58);--line:rgba(243,238,230,.16);--gold-line:rgba(232,196,106,.4);--shade:0 24px 60px rgba(0,0,0,.35);--tabbg:rgba(27,35,51,.92)}
+/* /content (Latest, Series, Free guides): the My story look (app/about/story.css + app/page-scale.css) on the site's navy. */
+body:has(.hub){background:#1B2333}
+body:has(.hub) .sty.hub{--bg:#1B2333;--card:#222c40;--card2:#273249;--ink:#F3EEE6;--bold:#E8C46A;--boldtx:#E8C46A;--body80:rgba(243,238,230,.8);--mute:rgba(243,238,230,.58);--line:rgba(243,238,230,.16);--gold-line:rgba(232,196,106,.4);--shade:0 24px 60px rgba(0,0,0,.35);--tabbg:rgba(27,35,51,.92)}
 .app-page[data-app="content"]{background:transparent}
 .hub-scroll{padding:0}
 :where(.hub) a{color:inherit;text-decoration:none}

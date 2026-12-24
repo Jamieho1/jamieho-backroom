@@ -19,7 +19,6 @@ test.beforeAll(async()=>{
  }}]});bundle=out.outputFiles[0].text;
 });
 async function mount(page:Page,scheme:'light'|'dark'='dark',hash='',read:string[]=[]){
- await page.addInitScript(()=>{try{localStorage.setItem('jb.theme','auto')}catch{}}); // Night is the site default; these specs check Auto following the system.
  await page.emulateMedia({colorScheme:scheme});
  await page.goto('/privacy');
  await page.evaluate(ids=>localStorage.setItem('jb.content.read',JSON.stringify(ids)),read);
@@ -40,7 +39,7 @@ for(const scheme of ['dark','light'] as const)test(`series card: ring, goal, par
  await expect(card).toContainText('3 of 6 out · ~35 min');
  await expect(card.getByRole('link',{name:'Start →'})).toHaveAttribute('href','/articles/p1');
  expect(await noSideScroll(page)).toBe(true);
- expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(scheme==='dark'?'rgb(27, 35, 51)':'rgb(246, 242, 234)');
+ expect(await page.locator('.sty.hub').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(27, 35, 51)');
 });
 test('progress comes from this browser: Continue goes to the next unread part',async({page})=>{
  await mount(page,'dark','',['p1']);
