@@ -19,7 +19,7 @@ export function Cover({post,square=false}:{post:HubPost;square?:boolean}){
 interface Props{post:HubPost;series:HubSeries[];isNew:boolean;isRead:boolean}
 export function PostCard({post,series,isNew,isRead}:Props){
  const chip=seriesChip(post,series);
- return <Link className="hub-card" href={articleHref(post.slug)} prefetch={false} data-draft-changed={post.draftChanged||undefined}>
+ return <Link className="hub-card" href={articleHref(post.slug)} prefetch={false}>
   <span className="hub-card-cover"><Cover post={post}/><span className="hub-card-plat"><PlatformMark platform={post.platform}/></span>
    {isRead?<span className="hub-badge is-read">Read</span>:isNew?<span className="hub-badge">New</span>:null}</span>
   <span className="hub-card-body">
@@ -32,7 +32,7 @@ export function PostCard({post,series,isNew,isRead}:Props){
 }
 export function PostRow({post,series,isRead}:Omit<Props,'isNew'>){
  const chip=seriesChip(post,series);
- return <Link className="hub-row" href={articleHref(post.slug)} prefetch={false} data-draft-changed={post.draftChanged||undefined}>
+ return <Link className="hub-row" href={articleHref(post.slug)} prefetch={false}>
   <Cover post={post} square/>
   <span className="hub-row-main"><b>{post.title}</b><small>{articleDate(post.created_at)} · {CATEGORY_LABEL[post.category]} · {timeLabel(post)}</small></span>
   <span className="hub-row-end">{chip?<span className="hub-chip is-gold">{chip}</span>:null}{isRead?<span className="hub-chip">Read</span>:null}</span>

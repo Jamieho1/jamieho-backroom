@@ -6,7 +6,7 @@ Agent context: see `AGENTS.md`, `docs/README.md` and `docs/status.md`. Older fea
 
 Jamie Ho's personal website. It has three parts:
 - a public portfolio;
-- Google sign-in for the owner area (Settings, Content Drafts); interview practice moved to the separate PassLoop repo (see `docs/interview.md`);
+- Google sign-in for the owner area (Settings and the content editors); interview practice moved to the separate PassLoop repo (see `docs/interview.md`);
 - a hub for later projects on subdomains.
 
 Current implementation summaries and task-specific reading paths are in `docs/`. Active product specs remain in `Resources/`; use git history for superseded scope; ticket dependencies are in `Resources/Tickets - Dependency Map.md`. Live ticket status is tracked in Notion.

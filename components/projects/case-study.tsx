@@ -55,7 +55,7 @@ export function ProjectCaseStudy({project,index,total,next}:{project:Project;ind
  let visual:ReactNode;
  if(p.screenshots.length)visual=<ScreenshotCarousel shots={p.screenshots} name={p.name} aspect={screenshotAspect(p.slug)}/>;
  else visual=<div className="browser-frame"><div className="browser-traffic-lights" aria-hidden="true"><i/><i/><i/></div><div className="pj-screen is-card"><TitleCard n={index} total={total} name={p.name} tags={p.tags}/></div></div>;
- return <article className="pj pj-case project-read" data-draft-changed={p.draftChanged||undefined} data-project={p.slug}>
+ return <article className="pj pj-case project-read" data-project={p.slug}>
   <div className="pj-layer pj-dots" aria-hidden="true"/><div className="pj-layer pj-grain" aria-hidden="true"/>
   <div className="pj-wrap">
    <div className="pj-back"><Link className="pj-lnk pj-fx" href="/projects" prefetch={false}><span className="pj-ar" aria-hidden="true"><em className="a1">←</em><em className="a2">←</em></span> All projects</Link><ProjectManageLink slug={p.slug}/></div>
@@ -63,7 +63,6 @@ export function ProjectCaseStudy({project,index,total,next}:{project:Project;ind
     <div className="pj-ey"><p className="pj-eyebrow">CASE STUDY · {pad2(index)}</p><span>{pad2(index)} / {pad2(total)}</span></div>
     <h1>{p.name}</h1>
     {p.tagline?<p className="pj-sub">{p.tagline}</p>:null}
-    {p.draftChanged&&!p.public?<p className="pj-draft" role="status">Unpublished in this preview</p>:null}
     {hasMeta?<div className="pj-meta">
      {p.status?<div className="pj-mc" data-slot="status"><h2>Status</h2><div className="v">{p.status}</div></div>:null}
      {caps.length?<div className="pj-mc" data-slot="capabilities"><h2>Capabilities</h2><div className="v">{capabilityNumbers(caps)}<small>{caps.map(c=><span key={c}>{CAPABILITY_TITLES[c]}<br/></span>)}</small></div></div>:null}

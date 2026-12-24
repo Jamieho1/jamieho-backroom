@@ -2,9 +2,9 @@
 import {ContactForm} from "@/components/contact-form";
 import {sendMessage} from "@/app/actions/contact";
 import type {SocialLink} from "@/lib/social";
-export function ContactBrief({socials=[],emailHref,draftChanged=false}:{socials?:SocialLink[];emailHref?:string;draftChanged?:boolean}){
+export function ContactBrief({socials=[],emailHref}:{socials?:SocialLink[];emailHref?:string}){
  const linkedin=socials.find(s=>s.kind==="linkedin")?.href;
- return <section id="contact" className="contact-brief" aria-label="Contact" data-draft-changed={draftChanged||undefined}>
+ return <section id="contact" className="contact-brief" aria-label="Contact">
  <span id="home-contact" className="brief-anchor"/><span id="screen" className="brief-anchor"/><span id="desk" className="brief-anchor"/>
  <div className="brief-dots" aria-hidden="true"/><div className="brief-grain" aria-hidden="true"/>
  <header className="brief-opening"><p className="brief-eyebrow">CONTACT</p><h2 className="brief-heading">Have a project in mind?</h2></header><div className="brief-wrap"><div className="brief-left"><p className="brief-lede">Tell me what you need and I'll get back to you.</p>

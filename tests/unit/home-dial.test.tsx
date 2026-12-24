@@ -9,7 +9,7 @@ const project=(i:number)=>({id:String(i),name:'Project '+i,slug:'project-'+i,tag
 const entry={id:'education',title:'Synthetic degree',org:'Imperial',kind:'education' as const,dates:'2020',location:'London',summary:'',public:true,show_on_journey:true,journey_icon:'graduation-cap' as const,sort:0,experience_bullets:[{id:'public',text:'Public proof',sort:1,public:true},{id:'hidden',text:'Private proof',sort:0,public:false}]};
 for(let count=3;count<=8;count++)it(`keeps ${count} stops, aliases and reverse positions deterministic`,()=>{const data=dialData([entry],Array.from({length:count-2},(_,i)=>project(i)));expect(dialCount(data)).toBe(count);for(let i=0;i<count;i++)expect(dialTime(dialLocal(i,count),count)).toBeCloseTo(i);expect(data.experiences[0].experience_bullets!.map(b=>b.id)).toEqual(['public']);const chapters=[{id:'about',label:'Background',kind:'section' as const,tone:'dark' as const,scroll:count,dial:data}];for(const alias of ['about','background','pivot','experience','work','projects'])expect(landingOf(chapters,alias,layout(chapters))).toBe(dialAnchorLocal(alias,data));});
 it('filters public opt-ins and featured projects without mutating snapshots',()=>{const input=[entry,{...entry,id:'off',show_on_journey:false},{...entry,id:'private',public:false}];const before=structuredClone(input);const data=dialData(input,[project(1),{...project(2),public:false},{...project(3),featured:false}]);expect(data.experiences).toHaveLength(1);expect(data.projects).toHaveLength(1);expect(input).toEqual(before);expect(coordinates(entry)).toContain('51.4988');expect(coordinates({...entry,org:'KOLN',location:'Hong Kong'})).toContain('22.3193');});
-it('renders natural, outlined static steps with optional highlights, no body extraction and safe About copy',()=>{const html=renderToStaticMarkup(<HomeDial still changed data={dialData([entry],[{...project(0),draftChanged:true,highlights:['Explicit proof']}])} panel={{id:'about',from:0,to:1,title:'From Study to Systems',body:'[Read](https://example.test/unwanted)'}} photos={[]} base="/home-media"/>);expect(html).toContain('dial-stacked');expect(html).toContain('Explicit proof');expect(html).toContain('data-draft-changed="true"');expect(html).toContain('Public proof');expect(html).not.toContain('Private proof');expect(html).not.toContain('Body must not');expect(html).not.toContain('href="https://example.test/unwanted"');});
+it('renders natural, outlined static steps with optional highlights, no body extraction and safe About copy',()=>{const html=renderToStaticMarkup(<HomeDial still data={dialData([entry],[{...project(0),highlights:['Explicit proof']}])} panel={{id:'about',from:0,to:1,title:'From Study to Systems',body:'[Read](https://example.test/unwanted)'}} photos={[]} base="/home-media"/>);expect(html).toContain('dial-stacked');expect(html).toContain('Explicit proof');expect(html).toContain('Public proof');expect(html).not.toContain('Private proof');expect(html).not.toContain('Body must not');expect(html).not.toContain('href="https://example.test/unwanted"');});
 
 it('holds complete first/last states and has no zero-wipe singularity',()=>{expect(dialTime(0,6)).toBe(0);expect(dialTime(1,6)).toBe(5);expect(wipeOffset(0,0)).toBe(0);});
 
@@ -28,13 +28,13 @@ it('ghost layer exists only in the pinned dial; the static dial lists captions a
 });
 it('a stop photo becomes a white print with a gold icon badge; stops without one keep the big icon',()=>{
  const role={...entry,id:'role',kind:'role' as const,title:'Synthetic role',org:'Example',location:'Hong Kong',journey_icon:'code' as const,sort:1};
- const withPhoto={...role,id:'photo',journey_photo:'journey-fixture.jpg',draftChanged:true},bare={...role,id:'bare',journey_icon:'rocket' as const};
+ const withPhoto={...role,id:'photo',journey_photo:'journey-fixture.jpg'},bare={...role,id:'bare',journey_icon:'rocket' as const};
  const panel={id:'about',from:0,to:1,title:'Title',body:'Body'};
  for(const still of [true,false]){
   const html=renderToStaticMarkup(<HomeDial still={still} data={dialData([withPhoto,bare],[project(0)])} panel={panel} photos={[]} base="/m"/>);
   const photoStep=html.slice(html.indexOf('class="dial-journey"'));
   expect(html.match(/class="dial-journey"/g),String(still)).toHaveLength(1);
-  expect(photoStep).toContain('src="/m/journey-fixture.jpg');expect(photoStep).toContain('alt="Synthetic role · Example"');expect(photoStep).toContain('data-draft-changed="true"');
+  expect(photoStep).toContain('src="/m/journey-fixture.jpg');expect(photoStep).toContain('alt="Synthetic role · Example"');
   // The journey photo carries the same gold caption tag as the Background photos, derived from org and location.
   expect(photoStep.slice(0,photoStep.indexOf('dial-icon-badge')+1)).toContain('<p class="dial-tag">Example · Hong Kong</p>');
   expect(html.match(/class="dial-tag"/g)).toHaveLength(1);
@@ -44,4 +44,10 @@ it('a stop photo becomes a white print with a gold icon badge; stops without one
  expect(noLocation).toContain('<p class="dial-tag">Example</p>');
  const educationOnly=renderToStaticMarkup(<HomeDial still data={dialData([entry],[project(0)])} panel={panel} photos={[{id:'c',path:'c.png',caption:'C',alt:'C',sort:0,centre:true,public:true}]} base="/m"/>);
  expect(educationOnly).not.toContain('dial-journey');expect(educationOnly).not.toContain('dial-icon-badge');
+});
+
+it('live photos stored under drafts/ paths still render, both About and journey-stop ones',()=>{
+ const path='drafts/00000000-0000-4000-8000-000000000001/about/photo.png';
+ const html=renderToStaticMarkup(<HomeDial still data={dialData([{...entry,kind:'role',journey_photo:path}],[])} panel={{id:'about',from:0,to:1,title:'Title',body:'Body'}} photos={[{id:'p',path,caption:'C',alt:'A',sort:0,centre:true,public:true}]} base="/m"/>);
+ expect(html.split(`src="/m/${path}"`)).toHaveLength(3);
 });

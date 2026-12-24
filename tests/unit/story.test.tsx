@@ -49,7 +49,7 @@ it('with no About title the story title is the headline, then My story',()=>{
  expect(render(<Story about={{...about,title:''}} story={{...story,title:''}}/>).getByRole('heading',{level:1}).textContent?.trim()).toBe('My story');
 });
 it('a story renders the hero meta, intro, numbered chapters, rail and no starter text',()=>{
- const view=render(<Story about={about} story={{...story,body}} changed/>);
+ const view=render(<Story about={about} story={{...story,body}}/>);
  expect(view.getByRole('heading',{level:1}).textContent?.trim()).toBe(about.title);
  expect(view.container.querySelector('.sty-hmeta')?.textContent).toBe('3 chapters · ~1 min read');
  expect(view.getByText('Why I changed course.')).toBeTruthy();
@@ -57,7 +57,7 @@ it('a story renders the hero meta, intro, numbered chapters, rail and no starter
  expect([...view.container.querySelectorAll('.sty-rail a')].map(a=>a.getAttribute('href'))).toEqual(['#the-spark','#lessons','#how-i-work']);
  expect(view.container.querySelector('.sty-mbar')?.textContent).toMatch(/Chapter 0\d \/ 03/);
  expect(view.queryByText('More of the story is on its way.')).toBeNull();expect(view.container.querySelector('script')).toBeNull();
- expect(view.container.querySelector('article')?.getAttribute('data-draft-changed')).toBe('true');expect(view.container.querySelector('article')?.getAttribute('data-starter')).toBe('false');
+ expect(view.container.querySelector('article')?.getAttribute('data-starter')).toBe('false');
  expect(view.container.textContent).not.toMatch(/YOUR WORDS/i);
 });
 it('photos become tilted prints captioned from the title (else alt); non-https images are dropped',()=>{

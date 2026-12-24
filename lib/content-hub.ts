@@ -4,18 +4,18 @@ import {seriesHref,type SeriesRow} from './content-series-data';
 /** Content hub (/content): pure helpers for the Latest page, search and short links. No data access here. */
 
 /** One post card. Read time is computed from the body on the server; the body itself is never sent to the browser. */
-export interface HubPost{id:string;slug:string;title:string;summary:string;platform:Platform;category:Category;cover_url:string;firstSlide:string;created_at:string;series_id:string|null;series_part:number|null;code:string|null;takeaway:string;minutes:number;draftChanged?:boolean}
-export interface HubGuide{id:string;slug:string;title:string;summary:string;cover_url:string;notion_url:string;doc_url:string;created_at:string;updated_at:string;series_id:string|null;series_part:number|null;audience:string;highlights:string[];exercises:number|null;minutes:number;chapters:number;draftChanged?:boolean}
+export interface HubPost{id:string;slug:string;title:string;summary:string;platform:Platform;category:Category;cover_url:string;firstSlide:string;created_at:string;series_id:string|null;series_part:number|null;code:string|null;takeaway:string;minutes:number}
+export interface HubGuide{id:string;slug:string;title:string;summary:string;cover_url:string;notion_url:string;doc_url:string;created_at:string;updated_at:string;series_id:string|null;series_part:number|null;audience:string;highlights:string[];exercises:number|null;minutes:number;chapters:number}
 export type HubSeries=Pick<SeriesRow,'id'|'slug'|'title'|'goal'|'topic'|'planned_parts'|'sort'>;
 export interface HubData{posts:HubPost[];guides:HubGuide[];series:HubSeries[]}
 
-type ArticleRow={id:string;slug:string;title:string;summary:string;body:string;platform:Platform;category:Category;cover_url:string;created_at:string;series_id:string|null;series_part:number|null;code:string|null;takeaway:string;slides:string[]|null;draftChanged?:boolean};
-type GuideRow={id:string;slug:string;title:string;summary:string;body:string;cover_url:string;notion_url:string;doc_url:string;created_at:string;updated_at:string;series_id:string|null;series_part:number|null;audience:string;highlights:string[]|null;exercises:number|null;draftChanged?:boolean};
+type ArticleRow={id:string;slug:string;title:string;summary:string;body:string;platform:Platform;category:Category;cover_url:string;created_at:string;series_id:string|null;series_part:number|null;code:string|null;takeaway:string;slides:string[]|null};
+type GuideRow={id:string;slug:string;title:string;summary:string;body:string;cover_url:string;notion_url:string;doc_url:string;created_at:string;updated_at:string;series_id:string|null;series_part:number|null;audience:string;highlights:string[]|null;exercises:number|null};
 export function toHubPost(a:ArticleRow):HubPost{
- return {id:a.id,slug:a.slug,title:a.title,summary:a.summary??'',platform:a.platform,category:a.category,cover_url:a.cover_url??'',firstSlide:a.slides?.[0]??'',created_at:a.created_at,series_id:a.series_id??null,series_part:a.series_part??null,code:a.code??null,takeaway:a.takeaway??'',minutes:readMinutes(a.body??''),...(a.draftChanged?{draftChanged:true}:{})};
+ return {id:a.id,slug:a.slug,title:a.title,summary:a.summary??'',platform:a.platform,category:a.category,cover_url:a.cover_url??'',firstSlide:a.slides?.[0]??'',created_at:a.created_at,series_id:a.series_id??null,series_part:a.series_part??null,code:a.code??null,takeaway:a.takeaway??'',minutes:readMinutes(a.body??'')};
 }
 export function toHubGuide(g:GuideRow):HubGuide{
- return {id:g.id,slug:g.slug,title:g.title,summary:g.summary??'',cover_url:g.cover_url??'',notion_url:g.notion_url??'',doc_url:g.doc_url??'',created_at:g.created_at,updated_at:g.updated_at,series_id:g.series_id??null,series_part:g.series_part??null,audience:g.audience??'',highlights:g.highlights??[],exercises:g.exercises??null,minutes:readMinutes(g.body??''),chapters:chapterCount(g.body??''),...(g.draftChanged?{draftChanged:true}:{})};
+ return {id:g.id,slug:g.slug,title:g.title,summary:g.summary??'',cover_url:g.cover_url??'',notion_url:g.notion_url??'',doc_url:g.doc_url??'',created_at:g.created_at,updated_at:g.updated_at,series_id:g.series_id??null,series_part:g.series_part??null,audience:g.audience??'',highlights:g.highlights??[],exercises:g.exercises??null,minutes:readMinutes(g.body??''),chapters:chapterCount(g.body??'')};
 }
 export const newestFirst=<T extends {created_at:string}>(rows:T[]):T[]=>[...rows].sort((a,b)=>b.created_at.localeCompare(a.created_at));
 

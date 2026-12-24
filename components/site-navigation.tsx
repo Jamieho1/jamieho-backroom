@@ -2,7 +2,6 @@
 import Link from "next/link";
 import {FeedbackButton} from "./feedback-button";
 import { forwardRef, useEffect, useRef, useId, type ReactNode, type MutableRefObject } from "react";
-import { ContentReviewBadge } from "./content-drafts/review-badge";
 import { usePathname } from "next/navigation";
 import { SignInButton } from "./sign-in-button";
 import { useViewer } from "./viewer-provider";
@@ -40,7 +39,6 @@ export const SiteNavigation = forwardRef<HTMLElement, Props>(function SiteNaviga
     </nav>
     <div className="site-navigation-account">
       <FeedbackButton className="site-feedback-button"/>
-      <ContentReviewBadge />
       {viewer.status === "anonymous" && configured ? <SignInButton label="Sign in" next={journey ? "/" : undefined} className="site-auth-button" /> : null}
       {viewer.status === "member" || viewer.status === "owner" ? <form action="/auth/signout" method="post"><button type="submit" className="site-auth-button">Sign out</button></form> : null}
     </div>

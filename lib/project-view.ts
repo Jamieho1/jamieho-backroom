@@ -13,11 +13,10 @@ export interface ProjectSummary {
   featured: boolean;
   status: string;
   capabilities: CapabilityId[];
-  draftChanged?: boolean;
 }
 
 export function toSummary(p: Project): ProjectSummary {
-  return {id: p.id, slug: p.slug, name: p.name, tagline: p.tagline, tags: p.tags, screenshots: p.screenshots, url: p.url, featured: p.featured, status: p.status ?? "", capabilities: normalizeCapabilities(p.capabilities), ...(p.draftChanged ? {draftChanged: true} : {})};
+  return {id: p.id, slug: p.slug, name: p.name, tagline: p.tagline, tags: p.tags, screenshots: p.screenshots, url: p.url, featured: p.featured, status: p.status ?? "", capabilities: normalizeCapabilities(p.capabilities)};
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");

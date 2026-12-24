@@ -9,7 +9,7 @@ export function GuideCards({guides,series}:{guides:HubGuide[];series:Pick<HubSer
  if(!guides.length)return <p className="hub-empty">No guides published yet.</p>;
  return <div className="hub-ggrid">{guides.map(g=>{
   const facts=guideFacts(g),ticks=guideHighlights(g);
-  return <article key={g.id} className="hub-gcard guide-card" data-draft-changed={g.draftChanged||undefined}>
+  return <article key={g.id} className="hub-gcard guide-card">
    <div className="hub-gcard-hd">
     <span className="hub-chips"><span className="hub-chip is-gold">{guideTopic(g,series)}</span><span className="hub-chip">Updated {articleDate(g.updated_at)}</span></span>
     <h3><Link href={guideHref(g.slug)} prefetch={false}>{g.title}</Link></h3>

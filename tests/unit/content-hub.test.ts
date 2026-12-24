@@ -10,13 +10,10 @@ import {saveArticle} from '@/app/actions/articles';
 import {saveGuide} from '@/app/actions/guides';
 import {getPublicArticle} from '@/lib/articles-public';
 import {getPublicGuide} from '@/lib/guides-public';
-import {validateOperations,affectedRoutes,publishingSchemas} from '@/lib/content-drafts/allowlist';
-import {overlayPublishing,publishingTargets} from '@/lib/content-drafts/publishing-overlay';
-const id='00000000-0000-4000-8000-000000000c01',other='00000000-0000-4000-8000-000000000c02',sid='00000000-0000-4000-8000-000000000c03';
+const id='00000000-0000-4000-8000-000000000c01',sid='00000000-0000-4000-8000-000000000c03';
 const article={...emptyArticle(),id,slug:'mcp-101',title:'MCP 101'};
 const guide={...emptyGuide(),id,slug:'mcp',title:'The MCP guide'};
 const series={...emptySeries(),id:sid,slug:'mcp-101',title:'MCP 101',goal:'Build your first MCP server',planned_parts:5};
-const op=(table:string,action='update',fields:unknown={},key=id)=>({op:action,table,key,fields});
 const bad=(r:{success:boolean})=>expect(r.success).toBe(false);
 beforeEach(()=>{vi.clearAllMocks();m.viewer.mockResolvedValue({role:'owner'});m.previous.mockResolvedValue({data:{slug:'old-series'},error:null});m.saved.mockResolvedValue({data:{...series,created_at:'now',updated_at:'now'},error:null});m.upsert.mockReturnValue({select:()=>({single:m.saved})});
  m.server.mockResolvedValue({from:()=>({select:()=>({eq:()=>({maybeSingle:m.previous})}),upsert:m.upsert})});
@@ -116,38 +113,3 @@ describe('public reads (the migration is applied live)',()=>{
  });
 });
 
-describe('Content Drafts',()=>{
- const parse=(input:unknown)=>{const r=validateOperations(input);if(!r.ok)throw Error(r.message);return r.operations;};
- it('accepts the new article, guide and series fields',()=>{
-  expect(validateOperations([op('articles','update',{series_id:sid,series_part:2,code:'MCP101',takeaway:'Wire up a tool',slides:['https://example.com/1.png']})]).ok).toBe(true);
-  expect(validateOperations([op('articles','update',{series_id:null,series_part:null,code:null})]).ok).toBe(true);
-  expect(validateOperations([op('guides','update',{series_id:sid,series_part:1,audience:'Engineers new to MCP',highlights:['Setup','Tools'],exercises:6})]).ok).toBe(true);
-  expect(validateOperations([op('content_series','insert',{slug:'mcp-101',title:'MCP 101',goal:'Ship a server',topic:'ai',planned_parts:5,sort:10,published:false})]).ok).toBe(true);
- });
- it('rejects invalid new fields and unknown series fields',()=>{
-  for(const f of [{code:'mcp101'},{code:''},{takeaway:'x'.repeat(161)},{slides:['http://example.com/1.png']},{slides:Array(21).fill('https://example.com/1.png')},{series_part:51},{series_id:'x'}])expect(validateOperations([op('articles','update',f)]).ok,JSON.stringify(f)).toBe(false);
-  for(const f of [{audience:'x'.repeat(201)},{highlights:['a','b','c','d']},{highlights:['x'.repeat(81)]},{exercises:-1},{exercises:1.5}])expect(validateOperations([op('guides','update',f)]).ok,JSON.stringify(f)).toBe(false);
-  for(const f of [{title:'x'.repeat(81)},{goal:'x'.repeat(201)},{topic:'x'},{planned_parts:0},{planned_parts:51},{sort:1001},{slug:'manage'},{created_at:'now'},{id:other},{published:'true'}])expect(validateOperations([op('content_series','update',f)]).ok,JSON.stringify(f)).toBe(false);
-  expect(validateOperations([op('content_series','insert',{slug:'x'})]).ok).toBe(false);expect(validateOperations([op('content_series','delete',{title:'x'})]).ok).toBe(false);
- });
- it('overlay checks merged rows: series pair, series defaults, duplicate codes and slugs',()=>{
-  const live=[{...article,created_at:'2025-01-01',updated_at:'2025-01-01',code:'AAA1'}];
-  expect(()=>overlayPublishing('articles',live as never,parse([op('articles','update',{series_id:sid})]))).toThrow(/series/i);
-  const ok=overlayPublishing('articles',live as never,parse([op('articles','update',{series_id:sid,series_part:2,takeaway:'Learn it'})]));expect(ok[0]).toMatchObject({series_id:sid,series_part:2,takeaway:'Learn it',draftChanged:true});
-  expect(()=>overlayPublishing('articles',live as never,parse([op('articles','insert',{slug:'second',title:'Second',code:'AAA1'},other)]))).toThrow(/code/);
-  const made=overlayPublishing('content_series',[],parse([op('content_series','insert',{slug:'mcp-101',title:'MCP 101'},other)]));expect(made[0]).toMatchObject({id:other,topic:'ai',planned_parts:1,published:false,goal:'',sort:100});
-  const seriesLive=[{...series,created_at:'2025-01-01',updated_at:'2025-01-01',published:true}];
-  expect(overlayPublishing('content_series',seriesLive,parse([op('content_series','delete',{},sid)]))[0]).toMatchObject({published:false,slug:'mcp-101',draftChanged:true});
-  expect(()=>overlayPublishing('content_series',seriesLive,parse([op('content_series','insert',{slug:'mcp-101',title:'Again'},other)]))).toThrow(/slug is already/);
-  expect(()=>overlayPublishing('content_series',seriesLive,parse([op('content_series','update',{planned_parts:99},sid)]))).toThrow();
-  expect(publishingSchemas.content_series.safeParse(series).success).toBe(true);
- });
- it('previews revalidate /content, /content/series, the series page and /content/guides',()=>{
-  const routes=affectedRoutes(parse([op('content_series','update',{slug:'new-series'})]),[{table:'content_series',key:id,values:{slug:'old-series'}}]);
-  for(const r of ['/content','/content/series','/content/guides','/content/series/new-series','/content/series/old-series'])expect(routes).toContain(r);
-  expect(routes.some(r=>r.startsWith('/content_series'))).toBe(false);
-  for(const table of ['articles','guides'])for(const r of ['/content','/content/series','/content/guides'])expect(affectedRoutes(parse([op(table,'update',{series_part:null,series_id:null})]))).toContain(r);
-  expect(publishingTargets(parse([op('content_series','update',{goal:'x'})]))).toEqual([{href:'/content/series',label:'Preview Series'}]);
-  expect(publishingTargets(parse([op('articles','update',{title:'x'}),op('guides','update',{title:'y'},other)])).map(t=>t.href)).toEqual(['/content','/content/guides']);
- });
-});

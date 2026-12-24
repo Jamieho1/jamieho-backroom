@@ -83,3 +83,7 @@ test("reading the public pages sets no cookies (so no cookie banner is needed)",
   for (const path of ["/", "/resources", "/projects", "/privacy"]) await page.goto(path);
   expect(await context.cookies()).toEqual([]);
 });
+
+test("the retired review page is gone", async ({ request }) => {
+  expect((await request.get("/manage/review")).status()).toBe(404);
+});

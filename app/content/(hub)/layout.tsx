@@ -1,5 +1,4 @@
 import type {ReactNode} from 'react';
-import {getHomePreview} from '@/lib/content-drafts/preview';
 import {getHubData} from '@/lib/content-hub-data';
 import {buildSearchIndex,visibleSeries} from '@/lib/content-hub';
 import {getSections} from '@/lib/sections';
@@ -11,8 +10,7 @@ import {HubFrame} from '@/components/content/hub-frame';
 export const revalidate=3600;
 /** The frame every hub page shares (Latest, Series, Free guides): heading, one search box, sticky tabs and the footer band. */
 export default async function HubLayout({children}:{children:ReactNode}){
- const preview=await getHomePreview();
- const [data,sections]=await Promise.all([getHubData(preview),getSections(preview)]);
+ const [data,sections]=await Promise.all([getHubData(),getSections()]);
  const series=visibleSeries(data.series,data.posts,data.guides);
  return <HubFrame socials={socialLinks(sections.contact.body)} top={<>
    <header className="hub-in hub-head">

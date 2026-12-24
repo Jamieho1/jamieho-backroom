@@ -15,11 +15,10 @@ export const codeSchema=z.string().regex(/^[A-Z0-9]{1,16}$/);
 export const normalizeCode=(raw:string):string|null=>{const c=raw.trim().toUpperCase();return c?c:null;};
 export const MAX_SLIDES=20;
 const slideUrl=z.string().max(2048).refine(s=>s!==''&&https(s),'Slides must be HTTPS image URLs.');
-export const articleObject=z.object({id:z.uuid(),slug:slugSchema,title:z.string().trim().min(1).max(160),summary:z.string().max(600),body:z.string().max(200000),platform:z.enum(['youtube','instagram','xiaohongshu','other']),category:z.enum(['ai','career','productivity','building']),source_url:z.string().max(2048).refine(https),cover_url:z.string().max(2048).refine(https),project_id:z.string().max(80).nullable(),series_id:z.uuid().nullable(),series_part:seriesPartSchema.nullable(),code:codeSchema.nullable(),takeaway:z.string().max(160),slides:z.array(slideUrl).max(MAX_SLIDES),published:z.boolean()});
-export const articleSchema=articleObject.refine(sameSeriesPair,{message:SERIES_PAIR_MESSAGE,path:['series_part']});
+export const articleSchema=z.object({id:z.uuid(),slug:slugSchema,title:z.string().trim().min(1).max(160),summary:z.string().max(600),body:z.string().max(200000),platform:z.enum(['youtube','instagram','xiaohongshu','other']),category:z.enum(['ai','career','productivity','building']),source_url:z.string().max(2048).refine(https),cover_url:z.string().max(2048).refine(https),project_id:z.string().max(80).nullable(),series_id:z.uuid().nullable(),series_part:seriesPartSchema.nullable(),code:codeSchema.nullable(),takeaway:z.string().max(160),slides:z.array(slideUrl).max(MAX_SLIDES),published:z.boolean()}).refine(sameSeriesPair,{message:SERIES_PAIR_MESSAGE,path:['series_part']});
 export type ArticleEdit=z.infer<typeof articleSchema>;
-export type Article=ArticleEdit&{draftChanged?:boolean;created_at:string;updated_at:string};
-export type ArticleCard=Pick<Article,'id'|'slug'|'title'|'summary'|'platform'|'category'|'cover_url'|'project_id'|'created_at'|'draftChanged'>;
+export type Article=ArticleEdit&{created_at:string;updated_at:string};
+export type ArticleCard=Pick<Article,'id'|'slug'|'title'|'summary'|'platform'|'category'|'cover_url'|'project_id'|'created_at'>;
 /** Every column: the owner editor, saves and the public post page. (The content-hub migration is applied live.) */
 export const ARTICLE_SELECT='id,slug,title,summary,body,platform,category,source_url,cover_url,project_id,series_id,series_part,code,takeaway,slides,published,created_at,updated_at';
 /** Defaults for the content-hub fields, for fixtures and rows built before they existed. */

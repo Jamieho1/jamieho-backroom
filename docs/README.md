@@ -8,7 +8,7 @@ Read this index and [status.md](status.md) at session start. Load only the relev
 | Settled product decisions (one line each) | [decisions.md](decisions.md) |
 | Home design, motion, media, phones | [journey.md](journey.md) |
 | PassLoop split: redirects, link, what moved to the PassLoop repo | [interview.md](interview.md) |
-| Owner-reviewed content proposals | [content-drafts.md](content-drafts.md) |
+| Publishing owner-approved content, cache refresh | [publishing.md](publishing.md) |
 | Auth, RLS, migrations, privacy, storage | [security.md](security.md) |
 | Commands, checks, deployment, infrastructure | [operations.md](operations.md) |
 | Tickets, permissions, documentation upkeep | [workflow.md](workflow.md) |

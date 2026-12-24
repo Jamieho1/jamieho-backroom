@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-const api=process.env.CONTENT_PREVIEW_TEST_API;const label='Report a problem / Suggest an idea';
+const api=process.env.LOCAL_API_URL;const label='Report a problem / Suggest an idea';
 async function local(path:string,body?:unknown){if(!api||!/^http:\/\/127\.0\.0\.1:\d+$/.test(api))throw Error('Disposable loopback API required');const r=await fetch(api+path,body?{method:'POST',body:JSON.stringify(body)}:undefined);if(!r.ok)throw Error(await r.text());return r.json();}
 async function owner(page:Page,url:string){const {cookie}=await local('/__session?role=owner');await page.context().addCookies([{...cookie,url}]);}
 const dialog=(page:Page)=>page.getByRole('dialog',{name:label,exact:true});

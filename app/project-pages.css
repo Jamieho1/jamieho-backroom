@@ -158,7 +158,6 @@ body:has(.pj){background:#1B2333}
 .pj-ey span{font:600 var(--pg-eyebrow) var(--mono);letter-spacing:.22em;color:var(--mute)}
 .pj-case h1{margin:0;font:700 var(--pg-h1-case)/.95 var(--cond);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance;color:var(--ink);overflow-wrap:anywhere}
 .pj-sub{margin:14px 0 0;max-width:34em;font-size:var(--pg-lede);line-height:1.55;color:var(--body80)}
-.pj-draft{margin:14px 0 0;font:var(--pg-eyebrow) var(--mono);letter-spacing:.12em;color:var(--bold)}
 .pj-meta{display:flex;flex-wrap:wrap;margin-top:28px;border-top:1px solid var(--line)}
 .pj-mc{flex:1 1 200px;min-width:0;padding:14px 20px 14px 0;border-bottom:1px solid var(--line)}
 .pj-mc+.pj-mc{padding-left:20px;border-left:1px solid var(--line)}

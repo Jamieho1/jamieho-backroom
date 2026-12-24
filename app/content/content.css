@@ -216,7 +216,6 @@ a.hub-part:hover{border-color:var(--gold-line)}
 .guide-crumb{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px;font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .guide-crumb a:hover{color:var(--boldtx)}
 .guide-hero h1{margin:0;max-width:16em;font:700 clamp(40px,6vw,76px)/.95 var(--cond);text-transform:uppercase;letter-spacing:.005em;color:var(--ink)}
-.guide-hero .hub-note{max-width:34em}
 .guide-hero .sty-hmeta{color:var(--mute)}.guide-hero .sty-hmeta::before{background:var(--boldtx)}
 .guide-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .guide-take{padding-bottom:8px}

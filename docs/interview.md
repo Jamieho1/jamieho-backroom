@@ -1,6 +1,6 @@
 # PassLoop (moved to its own repo)
 
-Interview practice (DSA, System Design, LLD, SQL, notes, Behavioral playbook, Resume, Companies, Applications) lives in the separate PassLoop repository (`~/Documents/Developer/PassLoop`) and Vercel project. This repo no longer contains its routes, components, libraries, CSS, scripts or tests. Read PassLoop's own docs (`docs/routes.md`, `docs/content-drafts.md`) for its behaviour.
+Interview practice (DSA, System Design, LLD, SQL, notes, Behavioral playbook, Resume, Companies, Applications) lives in the separate PassLoop repository (`~/Documents/Developer/PassLoop`) and Vercel project. This repo no longer contains its routes, components, libraries, CSS, scripts or tests. Read PassLoop's own docs (`docs/routes.md`, `docs/publishing.md`) for its behaviour.
 
 ## What this site keeps
 

@@ -17,8 +17,6 @@ import type { SocialLink } from "@/lib/social";
 import { HomeDial, type HomeDialHandle } from "./home-dial";
 import {dialAnchorStep,dialCount} from "@/lib/journey/dial";
 import {WhatIBuild,type BuildHandle} from "./what-i-build";
-import type { SectionKey } from "@/lib/sections";
-import { draftChapterChanged } from "@/lib/content-drafts/overlay";
 import {PrimaryPill} from "@/components/primary-pill";
 import { BrandIcon } from "./brand-icon";
 import type {AboutPhoto} from "@/lib/home-content-schema";
@@ -39,7 +37,7 @@ import { DESKTOP_ASSETS, DESKTOP_PORTRAIT } from "@/components/desktop-scene/ass
  * without JavaScript or with reduced motion the server-rendered still-frame version is shown instead.
  */
 
-export function Journey({ chapters: all, base, emailHref, socials = [], draftSections = [], aboutPhotos = [] }: { chapters: Chapter[]; base: string; emailHref?:string; socials?: SocialLink[]; draftSections?: SectionKey[]; aboutPhotos?:AboutPhoto[] }) {
+export function Journey({ chapters: all, base, emailHref, socials = [], aboutPhotos = [] }: { chapters: Chapter[]; base: string; emailHref?:string; socials?: SocialLink[]; aboutPhotos?:AboutPhoto[] }) {
   const [mobile, setMobile] = useState(false);
   const nightSky = useNightSky();
   // TKT-96: phones run the journey on stills only (no clip downloads), using the approved hero artwork.
@@ -361,7 +359,7 @@ export function Journey({ chapters: all, base, emailHref, socials = [], draftSec
         <div ref={track} className="journey-track" style={{ height: `${lay.total * 100 + 100}vh` }}>
           <div className="journey-stage">
             {chapters.map((c, i) => (
-              <div key={c.id} ref={(el) => { layers.current[i] = el; }} className={`journey-chapter${c.kind === "fade" ? ` journey-over journey-tone-${c.tone ?? "dark"}` : c.kind === "section" ? ` journey-section journey-section-${c.tone}` : ""}`} data-chapter={c.id} data-draft-changed={c.id === "toolkit" && draftChapterChanged(c.id, draftSections) || undefined} inert>
+              <div key={c.id} ref={(el) => { layers.current[i] = el; }} className={`journey-chapter${c.kind === "fade" ? ` journey-over journey-tone-${c.tone ?? "dark"}` : c.kind === "section" ? ` journey-section journey-section-${c.tone}` : ""}`} data-chapter={c.id} inert>
                 {c.id === "sky" ? <HeroArtwork /> : c.kind === "video" ? (
                   <div className="journey-frame">
                     {/* No src until the whole clip has downloaded (TKT-76); until then the poster is the chapter's still. */}
@@ -382,11 +380,11 @@ export function Journey({ chapters: all, base, emailHref, socials = [], draftSec
                   </ol>
                 ) : null}
                 {c.display ? <p ref={(el) => { displays.current[i] = el; }} className="journey-display" aria-hidden="true">{c.display}</p> : null}
-                {c.kind==="section"&&c.dial&&!compactDial?<HomeDial ref={dial} data={c.dial} panel={c.panels?.[0]??{id:"about",title:"Background",from:0,to:1}} photos={aboutPhotos} base={base} changed={draftChapterChanged(c.id,draftSections)} onSeek={local=>seekDial.current(i,local)}/>:null}
+                {c.kind==="section"&&c.dial&&!compactDial?<HomeDial ref={dial} data={c.dial} panel={c.panels?.[0]??{id:"about",title:"Background",from:0,to:1}} photos={aboutPhotos} base={base} onSeek={local=>seekDial.current(i,local)}/>:null}
                 {(c.id === "about" ? [] : c.panels ?? []).map((p) => (
                   <section key={p.id} ref={(el) => { if (el) panels.current.set(`${c.id}:${p.id}`, el); }}
-                    data-draft-changed={(p.draftChanged || c.id !== "sky" && draftChapterChanged(c.id, draftSections)) || undefined} className={`journey-panel journey-panel-${p.side ?? "left"}${p.look ? ` journey-look-${p.look}` : ""}${["about", "experience", "creator"].includes(c.id) && p.side !== "right" ? " journey-reading-card" : ""}`} aria-label={stripKeys(p.title)}>
-                    {c.id === "sky" ? <HeroCopy p={p} split draftChanged={draftSections.includes("hero")} contactChanged={draftSections.includes("contact")} /> : <PanelBody p={p} heading="h2" split disableLinks={c.id === "about"} />}
+                    className={`journey-panel journey-panel-${p.side ?? "left"}${p.look ? ` journey-look-${p.look}` : ""}${["about", "experience", "creator"].includes(c.id) && p.side !== "right" ? " journey-reading-card" : ""}`} aria-label={stripKeys(p.title)}>
+                    {c.id === "sky" ? <HeroCopy p={p} split /> : <PanelBody p={p} heading="h2" split disableLinks={c.id === "about"} />}
                   </section>
                 ))}
               </div>
@@ -400,13 +398,13 @@ export function Journey({ chapters: all, base, emailHref, socials = [], draftSec
             <div className="journey-progress" aria-hidden="true"><div ref={bar} /></div>
             {debug ? <div ref={hud} className="journey-hud" /> : null}
           </div>
-          {compactDial?chapters.map((c,i)=>c.kind==="section"&&c.dial?<div key={c.id} ref={compact} className="journey-compact-dial" style={{top:`${lay.starts[i]*100}vh`}}><HomeDial data={c.dial} panel={c.panels?.[0]??{id:"about",title:"Background",from:0,to:1}} photos={aboutPhotos} base={base} still changed={draftChapterChanged(c.id,draftSections)}/></div>:null):null}
-          {compactDial?chapters.map((c,i)=>c.kind==="section"&&c.build?<div key={c.id} ref={compactBuild} className="journey-compact-build" data-draft-changed={draftChapterChanged(c.id,draftSections)||undefined} style={{top:`${lay.starts[i]*100}vh`}}><WhatIBuild data={c.build} base={base} accordion/></div>:null):null}
+          {compactDial?chapters.map((c,i)=>c.kind==="section"&&c.dial?<div key={c.id} ref={compact} className="journey-compact-dial" style={{top:`${lay.starts[i]*100}vh`}}><HomeDial data={c.dial} panel={c.panels?.[0]??{id:"about",title:"Background",from:0,to:1}} photos={aboutPhotos} base={base} still/></div>:null):null}
+          {compactDial?chapters.map((c,i)=>c.kind==="section"&&c.build?<div key={c.id} ref={compactBuild} className="journey-compact-build" style={{top:`${lay.starts[i]*100}vh`}}><WhatIBuild data={c.build} base={base} accordion/></div>:null):null}
         </div>
       ) : (
-        <StillJourney chapters={chapters} aboutPhotos={aboutPhotos} base={base} socials={socials} draftSections={draftSections} />
+        <StillJourney chapters={chapters} aboutPhotos={aboutPhotos} base={base} socials={socials} />
       )}
-      <div ref={contactRoot}><ContactBrief socials={socials} emailHref={emailHref} draftChanged={draftSections.includes("contact")}/></div>
+      <div ref={contactRoot}><ContactBrief socials={socials} emailHref={emailHref}/></div>
     </div>
   );
 }
@@ -443,11 +441,11 @@ function drawVideo(c: VideoChapter, v: HTMLVideoElement | null | undefined, el: 
 }
 
 /** No JavaScript, reduced motion or before hydration: every chapter as a sharp still with its text, in order. */
-export function StillJourney({ chapters, base, socials = [], draftSections = [], aboutPhotos = [] }: { chapters: Chapter[]; base: string; socials?: SocialLink[]; draftSections?: SectionKey[]; aboutPhotos?:AboutPhoto[] }) {
+export function StillJourney({ chapters, base, socials = [], aboutPhotos = [] }: { chapters: Chapter[]; base: string; socials?: SocialLink[]; aboutPhotos?:AboutPhoto[] }) {
   return (
     <ol className="journey-stills">
       {chapters.filter((c) => c.kind !== "fade").map((c) => (
-        <li key={c.id} data-draft-changed={c.id === "toolkit" && draftChapterChanged(c.id, draftSections) || undefined} id={c.id}
+        <li key={c.id} id={c.id}
           className={c.kind === "section" ? `journey-still journey-still-section journey-section-${c.tone}` : "journey-still"}>
           {c.id === "about" ? <><span id="background" className="journey-anchor-alias" aria-hidden="true"/><span id="pivot" className="journey-anchor-alias" aria-hidden="true" /></> : null}
           {c.id === "sky" ? <HeroArtwork /> : c.kind === "video" ? (
@@ -460,10 +458,10 @@ export function StillJourney({ chapters, base, socials = [], draftSections = [],
             </figure>
           ) : null}
           {c.kind==="section"&&c.build?<WhatIBuild data={c.build} base={base} still/>:null}
-          {c.kind==="section"&&c.dial?<HomeDial data={c.dial} panel={c.panels?.[0]??{id:"about",title:"Background",from:0,to:1}} photos={aboutPhotos} base={base} still changed={draftChapterChanged(c.id,draftSections)}/>:null}
+          {c.kind==="section"&&c.dial?<HomeDial data={c.dial} panel={c.panels?.[0]??{id:"about",title:"Background",from:0,to:1}} photos={aboutPhotos} base={base} still/>:null}
           {(c.id === "about" ? [] : c.panels ?? []).map((p) => (
-            <section key={p.id} data-draft-changed={(p.draftChanged || c.id !== "sky" && draftChapterChanged(c.id, draftSections)) || undefined} className={`journey-still-panel${p.look ? ` journey-look-${p.look}` : ""}`} aria-label={stripKeys(p.title)}>
-              {c.id === "sky" ? <HeroCopy p={p} draftChanged={draftSections.includes("hero")} contactChanged={draftSections.includes("contact")} /> : <PanelBody p={p} heading="h2" disableLinks={c.id === "about"} />}
+            <section key={p.id} className={`journey-still-panel${p.look ? ` journey-look-${p.look}` : ""}`} aria-label={stripKeys(p.title)}>
+              {c.id === "sky" ? <HeroCopy p={p} /> : <PanelBody p={p} heading="h2" disableLinks={c.id === "about"} />}
             </section>
           ))}
         </li>
@@ -493,15 +491,15 @@ function RotatorLine({ r }: { r: NonNullable<Panel["rotator"]> }) {
   );
 }
 
-function HeroCopy({ p, split = false, draftChanged = false, contactChanged = false }: { p: Panel; split?: boolean; draftChanged?: boolean; contactChanged?: boolean }) {
+function HeroCopy({ p, split = false }: { p: Panel; split?: boolean }) {
   const title = p.title.replace(/\.(?=\s*$)/, "");
   return <>
-    <div className="journey-hero-heading" data-draft-changed={draftChanged || undefined}>
+    <div className="journey-hero-heading">
       {p.eyebrow ? <p className="journey-eyebrow journey-welcome">{p.eyebrow}</p> : null}
       <h1 className="journey-title">{split ? <Words text={title} /> : stripKeys(title)}</h1>
     </div>
     <div className="journey-hero-intro">
-      <div className="journey-hero-glass" data-draft-changed={draftChanged || contactChanged || undefined}>
+      <div className="journey-hero-glass">
         <PanelBody p={{ ...p, eyebrow: undefined, title: "", meta: undefined, body: "Building systems. Exploring AI. Sharing what works.", md: false, rotator: undefined }} heading="h2" scheduleCall />
       </div>
     </div>
@@ -516,7 +514,7 @@ function PanelBody({ p, heading, split = false, scheduleCall = false, disableLin
     {p.meta ? <p className="journey-meta">{p.meta}</p> : null}
     {split && p.rotator ? <RotatorLine r={p.rotator} />
       : p.body ? (p.md ? <div className="journey-md"><Markdown text={p.body} disableLinks={disableLinks} /></div> : <p className="journey-body">{p.body}</p>) : null}
-    {p.points?.length ? <ul className="journey-points">{p.points.map((t,index) => <li data-draft-changed={p.draftPoints?.[index]||undefined} key={t}><Inline text={t} /></li>)}</ul> : null}
+    {p.points?.length ? <ul className="journey-points">{p.points.map(t => <li key={t}><Inline text={t} /></li>)}</ul> : null}
     {p.chips?.length ? <ul className="journey-chips" aria-label="Technologies">{p.chips.map((t) => <li key={t}>{t}</li>)}</ul> : null}
     {p.links?.some((l) => l.platform) ? (
       <ul className="journey-media">

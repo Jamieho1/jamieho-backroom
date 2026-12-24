@@ -11,13 +11,11 @@ export const KIND_LABEL: Record<Kind, string> = { role: "Role", project: "Projec
 
 export interface Bullet {
   id?: string;
-  draftChanged?: boolean;
   text: string;
   public: boolean;
 }
 export interface Item {
   id?: string;
-  draftChanged?: boolean;
   kind: Kind;
   title: string;
   org: string;
@@ -38,7 +36,6 @@ export interface ExperienceRow {
   journey_icon?: (typeof import("./home-content-schema").JOURNEY_ICONS)[number];
   /** home-media path of an optional photo shown for this journey stop ('' = none). */
   journey_photo?: string;
-  draftChanged?: boolean;
   id: string;
   kind: Kind;
   title: string;
@@ -48,7 +45,7 @@ export interface ExperienceRow {
   summary: string;
   public: boolean;
   sort: number;
-  experience_bullets: { id: string; text: string; public: boolean; sort: number; draftChanged?: boolean }[] | null;
+  experience_bullets: { id: string; text: string; public: boolean; sort: number }[] | null;
 }
 
 export const SELECT = "id, kind, title, org, dates, location, summary, public, sort, experience_bullets(id, text, public, sort)";
@@ -58,7 +55,6 @@ export function fromRows(rows: ExperienceRow[]): Item[] {
     .sort((a, b) => a.sort - b.sort)
     .map((r) => ({
       id: r.id,
-      ...(r.draftChanged ? {draftChanged:true} : {}),
       kind: r.kind,
       title: r.title,
       org: r.org,
@@ -67,7 +63,7 @@ export function fromRows(rows: ExperienceRow[]): Item[] {
       summary: r.summary,
       public: r.public,
       sort: r.sort,
-      bullets: [...(r.experience_bullets ?? [])].sort((a, b) => a.sort - b.sort).map((b) => ({ id: b.id, text: b.text, public: b.public, ...(b.draftChanged ? {draftChanged:true} : {}) })),
+      bullets: [...(r.experience_bullets ?? [])].sort((a, b) => a.sort - b.sort).map((b) => ({ id: b.id, text: b.text, public: b.public })),
     }));
 }
 
@@ -81,11 +77,7 @@ export function validateItem(item: Item): string | null {
 }
 
 /** For the pre-rendered landing page: only what the database lets anyone see. Throws if Supabase is down. */
-export async function getPublicExperience(preview?: import("@/lib/content-drafts/types").HomePreview | null): Promise<Item[]> {
-  if (preview?.experience) {
-    const { publicExperienceRows } = await import("@/lib/content-drafts/experience-overlay");
-    return fromRows(publicExperienceRows(preview.experience));
-  }
+export async function getPublicExperience(): Promise<Item[]> {
   const env = readSupabaseEnv();
   if (!env) return [];
   const sb = createClient(env.url, env.anonKey, { auth: { persistSession: false } });

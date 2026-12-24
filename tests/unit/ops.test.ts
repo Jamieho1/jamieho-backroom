@@ -51,11 +51,12 @@ describe("export table list", () => {
     const sql = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql"))
       .map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"))
       .join("\n");
-    const created = [...sql.matchAll(/create table public\.(\w+)/g)].map((m) => m[1]).sort();
+    const dropped = new Set([...sql.matchAll(/drop table if exists public\.(\w+)/g)].map((m) => m[1]));
+    const created = [...sql.matchAll(/create table public\.(\w+)/g)].map((m) => m[1]).filter((t) => !dropped.has(t)).sort();
     const manifest: string[] = JSON.parse(readFileSync("scripts/export-tables.json", "utf8"));
     expect(manifest.filter((t) => (PASSLOOP_TABLES as readonly string[]).includes(t))).toEqual([]);
     expect([...manifest, ...PASSLOOP_TABLES].sort()).toEqual(created);
-    for (const table of ["profiles", "messages", "articles", "projects", "guides", "about_photos", "experience_items", "behavioral_stories", "behavioral_answers", "content_changes"]) expect(manifest).toContain(table);
+    for (const table of ["profiles", "messages", "articles", "projects", "guides", "about_photos", "experience_items", "behavioral_stories", "behavioral_answers"]) expect(manifest).toContain(table);
   });
 });
 

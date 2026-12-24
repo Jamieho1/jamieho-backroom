@@ -1,17 +1,14 @@
-import type {HomePreview} from './content-drafts/types';
 import {createClient} from '@supabase/supabase-js';
 import {readSupabaseEnv} from './env';
 import {ARTICLE_SELECT,CARD_SELECT,type Article,type ArticleCard} from './articles';
 function publicClient(){const env=readSupabaseEnv();return env?createClient(env.url,env.anonKey,{auth:{persistSession:false}}):null;}
 /** Cookie-free public reads: drafts are excluded by both query and RLS. */
-export async function getPublicArticles(preview?:HomePreview|null):Promise<ArticleCard[]>{
- if(preview?.publishing?.articles)return preview.publishing.articles.filter(a=>a.published).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+export async function getPublicArticles():Promise<ArticleCard[]>{
  const sb=publicClient();if(!sb)return [];
  const {data,error}=await sb.from('articles').select(CARD_SELECT).eq('published',true).order('created_at',{ascending:false});
  if(error)throw new Error('Articles unavailable');return (data??[]) as ArticleCard[];
 }
-export async function getPublicArticle(slug:string,preview?:HomePreview|null):Promise<Article|null>{
- if(preview?.publishing?.articles)return preview.publishing.articles.find(a=>a.slug===slug&&(a.published||a.draftChanged))??null;
+export async function getPublicArticle(slug:string):Promise<Article|null>{
  const sb=publicClient();if(!sb)return null;
  const {data,error}=await sb.from('articles').select(ARTICLE_SELECT).eq('slug',slug).eq('published',true).maybeSingle();
  if(error)throw new Error('Articles unavailable');return (data as Article|null)??null;
@@ -25,8 +22,7 @@ export function pickLatest(rows:LatestItem[]):LatestMedia{
  const rednote=rows.find(r=>r.platform==='xiaohongshu'&&!!r.source_url)??null;
  return {video,instagram,rednote,article:rows.find(r=>r!==video&&r!==instagram&&r!==rednote)??null};
 }
-export async function getLatestMedia(preview?:HomePreview|null):Promise<LatestMedia>{
- if(preview?.publishing?.articles)return pickLatest(preview.publishing.articles.filter(a=>a.published).sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,30));
+export async function getLatestMedia():Promise<LatestMedia>{
  const sb=publicClient();if(!sb)return {video:null,instagram:null,rednote:null,article:null};
  const {data,error}=await sb.from('articles').select('slug,title,platform,source_url,cover_url,created_at').eq('published',true).order('created_at',{ascending:false}).limit(30);
  if(error)throw new Error('Articles unavailable');

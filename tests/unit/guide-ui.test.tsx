@@ -26,10 +26,8 @@ describe('guide cards',()=>{
   expect(screen.queryByText(/^For:/)).toBeNull();expect(screen.queryByRole('list')).toBeNull();expect(screen.queryByText('exercises')).toBeNull();
   expect(screen.queryByRole('link',{name:/Notion|Google/})).toBeNull();expect(screen.getByRole('link',{name:'Read the guide →'})).toBeTruthy();
  });
- it('marks a draft change and says so when there are no guides',()=>{
-  const {container}=render(<GuideCards guides={[{...hub,draftChanged:true}]} series={[]}/>);
-  expect(container.querySelector('.guide-card')?.getAttribute('data-draft-changed')).toBe('true');
-  cleanup();render(<GuideCards guides={[]} series={[]}/>);expect(screen.getByText('No guides published yet.')).toBeTruthy();
+ it('says so when there are no guides',()=>{
+  render(<GuideCards guides={[]} series={[]}/>);expect(screen.getByText('No guides published yet.')).toBeTruthy();
  });
 });
 const guide:Guide={id:'g1',slug:'mcp',title:'The MCP guide',summary:'Summary here.',body:'Intro text.\n\n## First chapter\nHello world.\n\n## Second chapter\nMore.',notion_url:'https://example.com/n',doc_url:'',cover_url:'',series_id:'s1',series_part:2,audience:'',highlights:[],exercises:null,published:true,created_at:'2026-11-01T00:00:00Z',updated_at:'2026-11-12T00:00:00Z'};
@@ -58,9 +56,8 @@ describe('guide page',()=>{
   expect(screen.queryByRole('complementary',{name:'Chapter index'})).toBeNull();expect(screen.queryByRole('link',{name:/Start chapter/})).toBeNull();
   expect(screen.getByText('Only text.')).toBeTruthy();
  });
- it('keeps the toolkit and preview marker, and omits Pin',()=>{
-  const {container}=render(<GuideDetail guide={{...guide,doc_url:'https://example.com/d',draftChanged:true,published:false}} topic="General" posts={[]} unpublished/>);
-  expect(screen.getByRole('link',{name:'Copy the Google Doc ↗'})).toBeTruthy();expect(screen.getByRole('status').textContent).toBe('Unpublished in this preview');
-  expect(container.querySelector('.article-read')?.getAttribute('data-draft-changed')).toBe('true');expect(screen.queryByRole('button',{name:/pin/i})).toBeNull();
+ it('keeps the toolkit and omits Pin',()=>{
+  render(<GuideDetail guide={{...guide,doc_url:'https://example.com/d'}} topic="General" posts={[]}/>);
+  expect(screen.getByRole('link',{name:'Copy the Google Doc ↗'})).toBeTruthy();expect(screen.queryByRole('button',{name:/pin/i})).toBeNull();
  });
 });

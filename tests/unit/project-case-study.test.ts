@@ -3,7 +3,6 @@ import {CAPABILITY_IDS,CAPABILITY_TITLES,capabilityNumbers,capabilitySearch,filt
 import {diagramLabel,diagramSchema,layoutDesktop,layoutMobile,parseDiagram,wrapText,type ProjectDiagram,type Shape} from "@/lib/project-diagram";
 import {headingIds,isHowItWorks,miniIndex,splitCaseBody} from "@/lib/project-sections";
 import {normalizeProject,projectSchema} from "@/lib/portfolio-core";
-import {validateOperations} from "@/lib/content-drafts/allowlist";
 import {toSummary} from "@/lib/project-view";
 
 const finai:ProjectDiagram={title:"Research pipeline",nodes:[
@@ -76,12 +75,6 @@ describe("diagram schema",()=>{
  it("counts Unicode code points, like the database",()=>{
   expect(diagramSchema.safeParse({title:"T",nodes:[{id:"a",title:"😀".repeat(80)}],edges:[]}).success).toBe(true);
   expect(diagramSchema.safeParse({title:"T",nodes:[{id:"a",title:"😀".repeat(81)}],edges:[]}).success).toBe(false);
- });
- it("is accepted by project drafts, with the capability and status fields",()=>{
-  const key="22f03f3d-2c25-4750-aa89-7c3addea40e4";
-  expect(validateOperations([{op:"update",table:"projects",key,fields:{diagram:finai,capabilities:["01","04"],status:"Working prototype · sample data"}}]).ok).toBe(true);
-  expect(validateOperations([{op:"update",table:"projects",key,fields:{diagram:null}}]).ok).toBe(true);
-  for(const fields of [{diagram:{title:"x",nodes:[],edges:[]}},{capabilities:["06"]},{capabilities:["01","01"]},{capabilities:["01","02","03","04","05","01"]},{status:"x".repeat(81)},{status:5}])expect(validateOperations([{op:"update",table:"projects",key,fields}]).ok).toBe(false);
  });
  it("keeps the editor schema working without the new fields",()=>{
   const base={id:"22f03f3d-2c25-4750-aa89-7c3addea40e4",slug:"finai",name:"FinAI",tagline:"",body:"",tags:[],screenshots:[],url:"",featured:false,public:true,sort:1};

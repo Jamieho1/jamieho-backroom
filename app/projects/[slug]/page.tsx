@@ -1,5 +1,3 @@
-import {getHomePreview} from "@/lib/content-drafts/preview";
-import {PagePreview} from "@/components/content-drafts/page-preview";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Desktop } from "@/components/desktop";
@@ -20,7 +18,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   try {
-    const p = await getPublicProject((await params).slug,await getHomePreview());
+    const p = await getPublicProject((await params).slug);
     return p
       ? { title: `${p.name} · Projects · Jamie Ho`, description: p.tagline, openGraph: { title: p.name, description: p.tagline, ...(p.screenshots[0] ? { images: [p.screenshots[0]] } : {}) } }
       : { title: "Project not found · Jamie Ho", robots: { index: false } };
@@ -31,11 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   // No try/catch: if Supabase is down the render fails and Next keeps serving the last good page.
-  const preview=await getHomePreview();
-  const p = await getPublicProject(slug,preview);
+  const p = await getPublicProject(slug);
   if (!p) notFound();
   // The numbered order and the next project come from the public list (featured first, then the owner's order).
-  const all = await getPublicProjects(preview);
+  const all = await getPublicProjects();
   const at = all.findIndex((x) => x.id === p.id);
   const index = at >= 0 ? at + 1 : all.length + 1, total = Math.max(all.length, index);
   const following = all.length > 1 && at >= 0 ? all[(at + 1) % all.length] : null;
@@ -44,6 +41,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/>
     <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;500;600&display=swap"/>
-    <PagePreview preview={preview} page={p.public?`/projects/${p.slug}`:"/projects"}/><Desktop apps={[]} initialApp="projects" discoverApps content={<ProjectCaseStudy project={p} index={index} total={total} next={next} />} />
+    <Desktop apps={[]} initialApp="projects" discoverApps content={<ProjectCaseStudy project={p} index={index} total={total} next={next} />} />
   </>;
 }

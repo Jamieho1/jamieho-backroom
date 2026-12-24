@@ -50,7 +50,6 @@ describe("old addresses redirect to PassLoop with 308", () => {
 vi.mock("next/navigation", () => ({ usePathname: () => "/projects" }));
 vi.mock("@/components/viewer-provider", () => ({ useViewer: () => ({ viewer: { status: "anonymous" }, configured: false }) }));
 vi.mock("@/components/feedback-button", () => ({ FeedbackButton: () => null }));
-vi.mock("@/components/content-drafts/review-badge", () => ({ ContentReviewBadge: () => null }));
 vi.mock("@/components/sign-in-button", () => ({ SignInButton: () => null }));
 vi.mock("next/link", () => ({ default: ({ children, prefetch: _p, ...props }: React.ComponentProps<"a"> & { prefetch?: boolean }) => <a {...props}>{children}</a> }));
 
@@ -89,7 +88,7 @@ describe("privacy page and export", () => {
   });
   it("keeps exporting every personal-only table", () => {
     const tables: string[] = JSON.parse(readFileSync("scripts/export-tables.json", "utf8"));
-    for (const t of ["profiles", "signins", "app_opens", "apps", "invites", "site_sections", "experience_items", "experience_bullets", "messages", "ops_status", "behavioral_stories", "behavioral_answers", "articles", "projects", "article_pins", "guides", "content_changes", "about_photos"]) expect(tables).toContain(t);
-    expect(tables).toHaveLength(19);
+    for (const t of ["profiles", "signins", "app_opens", "apps", "invites", "site_sections", "experience_items", "experience_bullets", "messages", "ops_status", "behavioral_stories", "behavioral_answers", "articles", "projects", "article_pins", "guides", "about_photos"]) expect(tables).toContain(t);
+    expect(tables).toHaveLength(18);
   });
 });

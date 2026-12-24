@@ -23,16 +23,9 @@ const invalid=[{entries:[{...entry,title:''}]},{entries:[{...entry,title:'x'.rep
 for(let i=0;i<invalid.length;i++)it(`database validates private and template document case ${i}`,async()=>{
  for(const [table,user] of [['user_resumes',a],['resume_templates',owner]] as const)await expect(as(db,who(user.id),q=>q(`update public.${table} set content=$1`,[JSON.stringify(invalid[i])]))).rejects.toThrow();
 });
-it('template drafts apply atomically and retain their previous document; failures roll back',async()=>{
- const operation={table:'resume_templates',op:'update',key:'default',fields:{title:'Synthetic approved guide',content:doc}};
- await as(db,who(owner.id),async q=>{const [set]=await q<{id:string}>('insert into public.content_changes(summary,operations) values ($1,$2) returning id',['Synthetic template',JSON.stringify([operation])]);const [applied]=await q<{previous:{values:{content:unknown}}[]}>("update public.content_changes set status='approved' where id=$1 returning previous",[set.id]);expect(applied.previous[0].values.content).toEqual({entries:[]});expect(await q('select title from public.resume_templates')).toEqual([{title:'Synthetic approved guide'}]);});
- const bad=[{...operation,fields:{user_id:a.id}},{...operation,op:'delete'},{...operation,key:'other'},{...operation,fields:{content:invalid[0]}}];
- for(const second of bad)await expect(as(db,who(owner.id),async q=>{const [set]=await q<{id:string}>('insert into public.content_changes(summary,operations) values ($1,$2) returning id',['Synthetic failed template',JSON.stringify([operation,second])]);await q("update public.content_changes set status='approved' where id=$1",[set.id]);})).rejects.toThrow();
- expect((await db.query('select title,content from public.resume_templates')).rows).toEqual([{title:'Resume guide',content:{entries:[]}}]);
-});
 it('deleting an account cascades only that private resume',async()=>{await db.query('delete from auth.users where id=$1',[b.id]);expect((await db.query('select user_id from public.user_resumes order by user_id')).rows).toEqual([{user_id:owner.id},{user_id:a.id}]);});
 
-it('respects editor UTF-16 limits and rejects nested identities in approved drafts',async()=>{
+it('respects editor UTF-16 limits and rejects nested identities',async()=>{
  await as(db,who(owner.id),async q=>{await q('update public.resume_templates set content=$1',[JSON.stringify({entries:[{...entry,title:'😀'.repeat(80)}]})]);});
  await expect(as(db,who(owner.id),q=>q('update public.resume_templates set content=$1',[JSON.stringify({entries:[{...entry,title:'😀'.repeat(81)}]})]))).rejects.toThrow(/limit/);
 });

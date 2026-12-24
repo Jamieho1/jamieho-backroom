@@ -14,19 +14,18 @@ import type {HubPost,HubSeries} from '@/lib/content-hub';
 import {crumbSeries,originLine,partOfLabel,postChapters,postMeta} from '@/lib/post-view';
 
 /** The post page in the My story look: crumb, title, meta with Pin, origin banner, slides, the body with the chapter rail, series bar, More like this. */
-export function PostDetail({article,series,next,related,allSeries,project,unpublished=false}:{article:Article;series:HubSeries|null;next:SeriesPart|null;related:HubPost[];allSeries:HubSeries[];project?:{name:string}|null;unpublished?:boolean}){
+export function PostDetail({article,series,next,related,allSeries,project}:{article:Article;series:HubSeries|null;next:SeriesPart|null;related:HubPost[];allSeries:HubSeries[];project?:{name:string}|null}){
  const chapters=postChapters(article.body);
  const crumb=crumbSeries(article,series?[series]:[]);
  const video=article.source_url?youtubeId(article.source_url):null;
  const slides=article.slides??[];
  const total=series?Math.max(series.planned_parts,article.series_part??0):0;
  return <div className="guide-page post-page">
-  <article className="article-read guide-read" data-draft-changed={article.draftChanged||undefined}>
+  <article className="article-read guide-read">
    <MarkRead id={article.id}/>
    <header className="hub-in guide-hero" id="overview">
     <nav className="guide-crumb" aria-label="Breadcrumb"><Link href="/content" prefetch={false}>Content</Link>{crumb?<><span aria-hidden="true">/</span><Link href={seriesHref(crumb.series.slug)} prefetch={false}>{crumb.label}</Link></>:null}</nav>
     <h1>{article.title}</h1>
-    {unpublished?<p role="status" className="hub-note">Unpublished in this preview</p>:null}
     {article.summary?<p className="sty-lede">{article.summary}</p>:null}
     <div className="post-metarow"><div className="sty-hmeta">{postMeta(article,readMinutes(article.body))}</div><PostActions id={article.id} slug={article.slug} title={article.title}/></div>
     {project?<p className="post-project">Part of <Link href="/projects" prefetch={false}>{project.name}</Link></p>:null}

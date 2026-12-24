@@ -67,7 +67,7 @@ export function ProjectsIndex({projects}:{projects:ProjectSummary[]}){
    </div>
    {featured.length?<section className={`pj-feat pj-co${featuredShown.length?"":" out"}`} aria-labelledby="pj-feat-h" inert={featuredShown.length===0}><div className="in">
     <div className="pj-sec-h"><h2 className="pj-lbl" id="pj-feat-h">Featured</h2></div>
-    <div className="pj-fgrid">{featured.map((p,i)=>{const out=!matching.has(p.id),index=projects.indexOf(p);return <article key={p.id} className={`pj-fcard${out?" out":""}`} hidden={!!gone[p.id]} data-slug={p.slug} data-draft-changed={p.draftChanged||undefined} aria-hidden={out||undefined}>
+    <div className="pj-fgrid">{featured.map((p,i)=>{const out=!matching.has(p.id),index=projects.indexOf(p);return <article key={p.id} className={`pj-fcard${out?" out":""}`} hidden={!!gone[p.id]} data-slug={p.slug} aria-hidden={out||undefined}>
      <ProjectFrame project={p} n={index+1} total={total}/>
      <div className="pj-fb"><span className="pj-num">{pad2(i+1)} / FEATURED</span><h3>{p.name}</h3>{p.tagline?<p className="tl">{p.tagline}</p>:null}{p.status?<p className="pj-status">{p.status}</p>:null}<Chips tags={p.tags}/>
       <div className="pj-acts"><PrimaryPill href={`/projects/${encodeURIComponent(p.slug)}`}>Case study</PrimaryPill>{p.url?<a className="pj-lnk g pj-fx" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${p.name} (${hostOf(p.url)})`}>Visit <Arrow glyph="↗"/></a>:null}</div></div>
@@ -83,7 +83,7 @@ export function ProjectsIndex({projects}:{projects:ProjectSummary[]}){
     <div className="pj-sec-h"><h2 className="pj-lbl" id="pj-all-h">All projects</h2></div>
     <div className="pj-lh" aria-hidden="true"><span>No.</span><span>Project</span><span>Capabilities</span><span>Tags</span><span>-</span></div>
     <ul className="pj-rows" data-count={rowsShown}>{projects.map((p,i)=>{const out=!matching.has(p.id);return <li key={p.id} className={`pj-co${out?" out":""}`} data-slug={p.slug} inert={out}><div className="in">
-     <Link className="pj-row pj-fx" href={`/projects/${encodeURIComponent(p.slug)}`} prefetch={false} data-draft-changed={p.draftChanged||undefined}
+     <Link className="pj-row pj-fx" href={`/projects/${encodeURIComponent(p.slug)}`} prefetch={false}
       onPointerEnter={e=>preview.current?.enter(i,e)} onPointerMove={e=>preview.current?.move(e)} onPointerLeave={()=>preview.current?.leave()}>
       <span className="pj-rn">{pad2(i+1)}</span>
       <span className="pj-rt"><b className="pj-rname">{p.name}</b>{p.tagline?<span className="pj-rtag">{p.tagline}</span>:null}</span>

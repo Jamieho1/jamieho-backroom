@@ -1,6 +1,6 @@
 /**
  * Project capabilities: the five "What I build" items, numbered 01-05. Pure helpers shared by the /projects filter,
- * the case-study meta grid, the Content Drafts allowlist and tests. Titles come from the approved default copy.
+ * the case-study meta grid and tests. Titles come from the approved default copy.
  */
 import {z} from "zod";
 import {DEFAULT_BUILD} from "@/lib/journey/build";

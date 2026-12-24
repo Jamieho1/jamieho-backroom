@@ -1,9 +1,8 @@
 import {beforeAll,afterAll,it,expect,describe} from 'vitest';
 import type {PGlite} from '@electric-sql/pglite';
 import {freshDb,as,addUser} from './harness';
-import {validateOperations} from '@/lib/content-drafts/allowlist';
 const owner={id:'00000000-0000-4000-8000-000000000d01',email:'hub-owner@example.test'},member={id:'00000000-0000-4000-8000-000000000d02',email:'hub-member@example.test'};
-const S1='00000000-0000-4000-8000-000000000d11',S2='00000000-0000-4000-8000-000000000d12',A1='00000000-0000-4000-8000-000000000d21',A2='00000000-0000-4000-8000-000000000d22',G1='00000000-0000-4000-8000-000000000d31',G2='00000000-0000-4000-8000-000000000d32',NEW='00000000-0000-4000-8000-000000000d41';
+const S1='00000000-0000-4000-8000-000000000d11',S2='00000000-0000-4000-8000-000000000d12',A1='00000000-0000-4000-8000-000000000d21',A2='00000000-0000-4000-8000-000000000d22',G1='00000000-0000-4000-8000-000000000d31',G2='00000000-0000-4000-8000-000000000d32';
 const who={role:'authenticated' as const,sub:owner.id},mem={role:'authenticated' as const,sub:member.id};
 type Query=<R=Record<string,unknown>>(sql:string,params?:unknown[])=>Promise<R[]>;
 let db:PGlite;
@@ -137,93 +136,13 @@ describe('deleting a series',()=>{
  });
 });
 
-describe('Content Drafts',()=>{
- const op=(table:string,action='update',fields:unknown={},key=A1)=>({table,op:action,fields,key});
- async function seed(q:Query,ops:unknown[]){return (await q<{id:string}>("insert into public.content_changes(summary,operations) values ('Hub proposal',$1) returning id",[JSON.stringify(ops)]))[0].id;}
- const approve=(q:Query,id:string)=>q<{status:string;previous:{table:string;key:string;values:Record<string,unknown>|null}[]}>("update public.content_changes set status='approved' where id=$1 returning *",[id]);
- it('approves series, article and guide fields together, normalising numbers and highlights, and records the old values',async()=>{
-  await as(db,who,async q=>{
-   const set=await seed(q,[
-    op('content_series','insert',{slug:'draft-series',title:' Draft series ',goal:'Ship it',topic:'career',planned_parts:4,sort:5,published:true},NEW),
-    op('articles','update',{series_id:NEW,series_part:2.0,code:'DRAFT1',takeaway:'Learn drafts',slides:['https://example.com/1.png','https://example.com/2.png']},A1),
-    op('guides','update',{series_id:NEW,series_part:1,audience:'Anyone',highlights:['  Setup  ','Tools'],exercises:6},G1)]);
-   const [saved]=await approve(q,set);
-   expect(await q('select slug,title,goal,topic,planned_parts,sort,published from public.content_series where id=$1',[NEW])).toEqual([{slug:'draft-series',title:'Draft series',goal:'Ship it',topic:'career',planned_parts:4,sort:5,published:true}]);
-   expect(await q('select series_id,series_part,code,takeaway,slides from public.articles where id=$1',[A1])).toEqual([{series_id:NEW,series_part:2,code:'DRAFT1',takeaway:'Learn drafts',slides:['https://example.com/1.png','https://example.com/2.png']}]);
-   expect(await q('select series_id,series_part,audience,highlights,exercises from public.guides where id=$1',[G1])).toEqual([{series_id:NEW,series_part:1,audience:'Anyone',highlights:['Setup','Tools'],exercises:6}]);
-   expect(saved.previous[0]).toMatchObject({table:'content_series',values:null});expect(saved.previous[1].values).toMatchObject({code:null,series_id:null,takeaway:''});expect(saved.previous[2].values).toMatchObject({audience:'',exercises:null});
-   // clear again with nulls, update only some fields, and unpublish the series (delete never removes rows)
-   await approve(q,await seed(q,[op('articles','update',{series_id:null,series_part:null,code:null,slides:[]},A1),op('guides','update',{series_id:null,series_part:null,exercises:null},G1),op('content_series','update',{planned_parts:6},NEW),op('content_series','delete',{},NEW)]));
-   expect(await q('select code,series_id,slides from public.articles where id=$1',[A1])).toEqual([{code:null,series_id:null,slides:[]}]);
-   expect(await q('select planned_parts,published from public.content_series where id=$1',[NEW])).toEqual([{planned_parts:6,published:false}]);
-  });
- });
- it('inserts a bare series with defaults and a new article and guide with the new defaults',async()=>{
-  await as(db,who,async q=>{
-   const n2='00000000-0000-4000-8000-000000000d61',n3='00000000-0000-4000-8000-000000000d62',n4='00000000-0000-4000-8000-000000000d63';
-   await approve(q,await seed(q,[op('content_series','insert',{slug:'bare-series',title:'Bare'},n2),op('articles','insert',{slug:'bare-post',title:'Bare post'},n3),op('guides','insert',{slug:'bare-guide',title:'Bare guide'},n4)]));
-   expect(await q('select goal,topic,planned_parts,sort,published from public.content_series where id=$1',[n2])).toEqual([{goal:'',topic:'ai',planned_parts:1,sort:100,published:false}]);
-   expect(await q('select code,takeaway,slides,series_id from public.articles where id=$1',[n3])).toEqual([{code:null,takeaway:'',slides:[],series_id:null}]);
-   expect(await q('select audience,highlights,exercises from public.guides where id=$1',[n4])).toEqual([{audience:'',highlights:[],exercises:null}]);
-  });
- });
- const invalid:[string,string,Record<string,unknown>,RegExp][]=[
-  ['article code lowercase','articles',{code:'mcp101'},/Code must be/],['article code too long','articles',{code:'X'.repeat(17)},/Code must be/],['article code number','articles',{code:5},/Code must be/],
-  ['takeaway too long','articles',{takeaway:'x'.repeat(161)},/too long/],['takeaway null','articles',{takeaway:null},/must be text/],
-  ['slides http','articles',{slides:['http://example.com/1.png']},/Slides must be valid HTTPS/],['slides empty entry','articles',{slides:['']},/Slides must be valid HTTPS/],['slides 21','articles',{slides:Array(21).fill('https://example.com/1.png')},/Too many/],['slides entry type','articles',{slides:[null]},/must be text/],['slides not array','articles',{slides:'https://example.com/1.png'},/must be an array/],
-  ['series_part 51','articles',{series_id:S1,series_part:51},/range/],['series_part 0','articles',{series_id:S1,series_part:0},/range/],['series_part fraction','articles',{series_id:S1,series_part:1.5},/whole number|range/],['series_part text','articles',{series_id:S1,series_part:'1'},/whole number/],['series_id not a uuid','articles',{series_id:'x',series_part:1},/UUID/],['series_id number','articles',{series_id:5,series_part:1},/UUID/],
-  ['series without part','articles',{series_id:S1,series_part:null},/together/],['part without series','articles',{series_id:null,series_part:3},/together/],['unknown series','articles',{series_id:'00000000-0000-4000-8000-0000000000ff',series_part:1},/foreign key/],
-  ['audience too long','guides',{audience:'x'.repeat(201)},/too long/],['guide highlights 4','guides',{highlights:['a','b','c','d']},/At most three/],['guide highlight 81','guides',{highlights:['x'.repeat(81)]},/Highlight length/],['guide highlight blank','guides',{highlights:[' ']},/Highlight length/],['exercises negative','guides',{exercises:-1},/range/],['exercises fraction','guides',{exercises:1.5},/whole number|range/],['exercises text','guides',{exercises:'2'},/whole number/],['guide series without part','guides',{series_id:S1,series_part:null},/together/],
-  ['series title 81','content_series',{title:'x'.repeat(81)},/too long/],['series blank title','content_series',{title:' '},/blank/],['series goal 201','content_series',{goal:'x'.repeat(201)},/too long/],['series topic','content_series',{topic:'sport'},/Unknown series topic/],['series parts 0','content_series',{planned_parts:0},/range/],['series parts 51','content_series',{planned_parts:51},/range/],['series parts null','content_series',{planned_parts:null},/required/],['series sort 1001','content_series',{sort:1001},/sort must be/],['series slug reserved','content_series',{slug:'manage'},/slug/],['series published text','content_series',{published:'true'},/boolean/],['series unknown field','content_series',{created_at:'now'},/Unknown editable/],
- ];
- for(const action of ['update','insert'])for(const [label,table,fields,message] of invalid)it(`${action} rejects ${label} and rolls back an earlier operation`,async()=>{
-  const key=table==='articles'?A1:table==='guides'?G1:S1;
-  await as(db,who,async q=>{
-   const before=await q('select title from public.articles where id=$1',[A2]);
-   const base=action==='insert'?{slug:'ins-'+table.replace('_','-'),title:'Valid'}:{};
-   const set=await seed(q,[op('articles','update',{title:'Must roll back'},A2),op(table,action,{...base,...fields},action==='insert'?NEW:key)]);
-   await q('savepoint invalid');await expect(approve(q,set)).rejects.toThrow(message);await q('rollback to savepoint invalid');
-   expect(await q('select title from public.articles where id=$1',[A2])).toEqual(before);expect(await q('select status,previous from public.content_changes where id=$1',[set])).toEqual([{status:'draft',previous:null}]);
-  });
- });
- it('TypeScript rejects the same field-level mistakes before they reach the database',()=>{
-  for(const [label,table,fields] of invalid.filter(([label])=>!/series without part|part without series|unknown series|series_part fraction|series_id number|series published text|series blank title/.test(label)))expect(validateOperations([op(table,'update',fields)]).ok,label).toBe(false);
- });
- it('approval rejects a part already used by the other table and rolls everything back',async()=>{
-  await as(db,who,async q=>{
-   await q("update public.articles set series_id=$2,series_part=9 where id=$1",[A1,S1]);
-   const set=await seed(q,[op('guides','update',{series_id:S1,series_part:9},G1)]);
-   await q('savepoint conflict');await expect(approve(q,set)).rejects.toThrow(/already used/);await q('rollback to savepoint conflict');
-   expect(await q('select series_id from public.guides where id=$1',[G1])).toEqual([{series_id:null}]);
-  });
- });
- it('approval rejects a duplicate code and a missing key, and refuses non-owner approval',async()=>{
-  await as(db,who,async q=>{
-   await q("update public.articles set code='TAKEN1' where id=$1",[A1]);
-   await q('savepoint dup');await expect(approve(q,await seed(q,[op('articles','update',{code:'TAKEN1'},A2)]))).rejects.toThrow(/duplicate key|unique/);await q('rollback to savepoint dup');
-   await q('savepoint gone');await expect(approve(q,await seed(q,[op('content_series','update',{goal:'x'},'00000000-0000-4000-8000-0000000000fe')]))).rejects.toThrow(/no longer exists/);await q('rollback to savepoint gone');
-  });
-  const set=(await db.query<{id:string}>("insert into public.content_changes(summary,operations) values ('Owner only',$1) returning id",[JSON.stringify([op('content_series','update',{goal:'nope'},S1)])])).rows[0].id;
-  expect(await as(db,mem,q=>approve(q,set))).toEqual([]);await expect(db.query("update public.content_changes set status='approved' where id=$1",[set])).rejects.toThrow(/Only the owner/);
-  expect((await db.query('select goal from public.content_series where id=$1',[S1])).rows).toEqual([{goal:''}]);
- });
- it('content_series drafts belong to the personal site: a PassLoop set cannot change them',async()=>{
-  expect((await db.query('select private.content_change_site($1) as site',['content_series'])).rows).toEqual([{site:'personal'}]);
-  await as(db,who,async q=>{
-   const set=(await q<{id:string}>("insert into public.content_changes(summary,operations,site) values ('Wrong site',$1,'passloop') returning id",[JSON.stringify([op('content_series','update',{goal:'x'},S1)])]))[0].id;
-   await q('savepoint site');await expect(approve(q,set)).rejects.toThrow(/cannot change personal tables/);await q('rollback to savepoint site');
-   expect(await q('select goal from public.content_series where id=$1',[S1])).toEqual([{goal:''}]);
-  });
- });
-});
-
 it('helper and trigger functions are not callable through the API',async()=>{
- const fns=['private.apply_publishing_draft(jsonb)','private.check_series_part()','private.detach_series_members()','private.apply_content_change()','private.content_change_site(text)','private.valid_article_slides(text[])','private.valid_guide_highlights(text[])'];
+ const fns=['private.check_series_part()','private.detach_series_members()','private.valid_article_slides(text[])','private.valid_guide_highlights(text[])'];
  for(const fn of fns){const r=await db.query<{anon:boolean;pub:boolean;service:boolean}>("select has_function_privilege('anon',$1::regprocedure,'execute') as anon,has_function_privilege('public',$1::regprocedure,'execute') as pub,has_function_privilege('service_role',$1::regprocedure,'execute') as service",[fn]);expect(r.rows[0],fn).toEqual({anon:false,pub:false,service:false});}
  for(const fn of fns.filter(f=>!/valid_/.test(f)))expect((await db.query<{ok:boolean}>("select has_function_privilege('authenticated',$1::regprocedure,'execute') as ok",[fn])).rows[0].ok,fn).toBe(false);
  await expect(as(db,{role:'anon'},q=>q("select private.valid_guide_highlights(array['x'])"))).rejects.toThrow(/permission denied/);
- const hardened=await db.query<{proname:string;cfg:string[]|null}>("select proname,proconfig as cfg from pg_proc where proname in ('check_series_part','detach_series_members','valid_article_slides','valid_guide_highlights','apply_publishing_draft','apply_content_change')");
- expect(hardened.rows).toHaveLength(6);for(const r of hardened.rows)expect(r.cfg,r.proname).toContain('search_path=""');
+ const hardened=await db.query<{proname:string;cfg:string[]|null}>("select proname,proconfig as cfg from pg_proc where proname in ('check_series_part','detach_series_members','valid_article_slides','valid_guide_highlights')");
+ expect(hardened.rows).toHaveLength(4);for(const r of hardened.rows)expect(r.cfg,r.proname).toContain('search_path=""');
 });
 it('content_series has row level security with the four owner/public policies',async()=>{
  expect((await db.query<{relrowsecurity:boolean}>("select relrowsecurity from pg_class where oid='public.content_series'::regclass")).rows[0].relrowsecurity).toBe(true);

@@ -74,10 +74,8 @@ describe('post page',()=>{
   expect(within(region).getAllByRole('link').map(a=>a.getAttribute('href'))).toEqual(['/articles/r1','/articles/r2','/articles/r3']);
   await waitFor(()=>expect(within(region).getByText('Read')).toBeTruthy());
  });
- it('marks the post read in this browser and shows the preview marker',()=>{
-  const {container}=view({article:{...article,draftChanged:true,published:false},unpublished:true});
-  expect(screen.getByRole('status').textContent).toBe('Unpublished in this preview');
-  expect(container.querySelector('.article-read')?.getAttribute('data-draft-changed')).toBe('true');
+ it('marks the post read in this browser',()=>{
+  view();
   expect(JSON.parse(localStorage.getItem(READ_KEY)??'[]')).toContain('a1');
  });
 });

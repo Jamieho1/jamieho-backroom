@@ -7,7 +7,6 @@ import { capabilitiesSchema, statusSchema, normalizeCapabilities, type Capabilit
 import { diagramSchema, parseDiagram, type ProjectDiagram } from "./project-diagram";
 
 export interface Project {
-  draftChanged?: boolean;
   id: string;
   slug: string;
   name: string;

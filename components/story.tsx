@@ -32,15 +32,15 @@ function Chapter({chapter}: {chapter: StoryChapter}) {
   </section>;
 }
 
-/** Public copy only; the caller supplies an owner-verified overlay when previewing. */
-export function Story({about, story, changed = false}: {about: Section; story: Section; changed?: boolean}) {
+/** Public copy only. */
+export function Story({about, story}: {about: Section; story: Section}) {
   const starter = !story.body.trim();
   const title = about.title.trim() || story.title.trim() || "My story";
   const parsed = starter ? null : parseStory(story.body);
   const chapters = parsed?.chapters ?? [];
   const lede = chapters.length ? parsed!.intro : "";
   const meta = parsed && parsed.minutes > 0 ? [chapters.length ? chapterCountLabel(chapters.length) : "", `~${parsed.minutes} min read`].filter(Boolean).join(" · ") : "";
-  return <article className="story-editorial sty" data-starter={starter} data-draft-changed={changed || undefined}>
+  return <article className="story-editorial sty" data-starter={starter}>
     <div className="sty-layer sty-dots" aria-hidden="true"/><div className="sty-layer sty-grain" aria-hidden="true"/>
     <header className="sty-in sty-hero">
       <p className="sty-eyebrow">MY STORY</p>

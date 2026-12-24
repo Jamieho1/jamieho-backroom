@@ -8,18 +8,17 @@ import {partKind,type SeriesPart} from '@/lib/content-series-view';
 import type {Guide} from '@/lib/guides';
 
 /** The free guide page in the My story look: hero, "Take it with you", chapter cards, then the body with the chapter rail. */
-export function GuideDetail({guide,topic,posts,unpublished=false}:{guide:Guide;topic:string;posts:SeriesPart[];unpublished?:boolean}){
+export function GuideDetail({guide,topic,posts}:{guide:Guide;topic:string;posts:SeriesPart[]}){
  const chapters=guideChapters(guide.body);
  const meta=[chapters.length?`${chapters.length} ${chapters.length===1?'chapter':'chapters'}`:'',`~${readMinutes(guide.body)} min read`,`Updated ${articleDate(guide.updated_at)}`].filter(Boolean);
  const toolkit=!!(guide.notion_url||guide.doc_url);
  return <div className="guide-page">
-  <article className="article-read guide-read" data-draft-changed={guide.draftChanged||undefined}>
+  <article className="article-read guide-read">
    <MarkRead id={guide.id}/>
    <header className="hub-in guide-hero" id="overview">
     <nav className="guide-crumb" aria-label="Breadcrumb"><Link href="/content" prefetch={false}>Content</Link><span aria-hidden="true">/</span><Link href="/content/guides" prefetch={false}>Free guides</Link></nav>
     <p className="sty-eyebrow">FREE GUIDE · {topic.toUpperCase()}</p>
     <h1>{guide.title}</h1>
-    {unpublished?<p role="status" className="hub-note">Unpublished in this preview</p>:null}
     {guide.summary?<p className="sty-lede">{guide.summary}</p>:null}
     <div className="sty-hmeta">{meta.join(' · ')}</div>
     {chapters.length?<div className="guide-actions"><a className="hub-btn" href={`#${chapters[0].id}`}>Start chapter 1 →</a></div>:null}
